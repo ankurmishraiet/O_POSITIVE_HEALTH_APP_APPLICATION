@@ -2,7 +2,12 @@ import { useState, useEffect } from "react";
 import { C, font, cardBase } from "../../theme";
 import uploadImage, { showImage } from "../../uploadImage";
 
-const API = "http://localhost:5000/api/admin/videos";
+// const API = "http://localhost:5000/api/admin/videos";
+
+
+const API = `${
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+}/api/admin/videos`;
 
 const emptyForm = {
   title: "",
