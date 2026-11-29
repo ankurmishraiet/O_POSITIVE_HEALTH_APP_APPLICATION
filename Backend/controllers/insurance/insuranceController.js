@@ -1,8 +1,8 @@
 const InsuranceApplication = require("../../models/insurance/InsuranceApplicationModel");
+const { uploadImage } = require("../../config/cloudinary");
 
 const ALLOWED_STATUSES = ["pending", "in_review", "approved", "rejected", "contacted"];
 
-// PUBLIC: Submit Insurance Application (from mobile app)
 const createInsuranceApplication = async (req, res) => {
   try {
     const { policyHolderName, city, treatmentCondition, insuranceType, userId } =
@@ -15,14 +15,27 @@ const createInsuranceApplication = async (req, res) => {
       });
     }
 
+    // Upload to Cloudinary (only if a file was sent)
+    let documentUrl = null;
+    if (req.file) {
+      try {
+        documentUrl = await uploadImage(req.file.buffer);
+      } catch (uploadError) {
+        console.error("Cloudinary Upload Error:", uploadError);
+        return res.status(502).json({
+          success: false,
+          message: "Failed to upload document. Please try again.",
+        });
+      }
+    }
+
     const application = await InsuranceApplication.create({
       policyHolderName,
       city,
       treatmentCondition,
       insuranceType,
       userId: userId || null,
-      // Save only the filename so the dashboard can build /uploads/<filename>
-      insuranceDocument: req.file ? req.file.filename : null,
+      insuranceDocument: documentUrl, // full Cloudinary URL now
       status: "pending",
     });
 

@@ -27,7 +27,8 @@ const app = express();
 // Middleware
 const allowedOrigins = [
   process.env.CLIENT_URL,
-  "http://localhost:5173",
+  "http://localhost:8081",
+   "http://localhost:5173",
   "https://o-positive-health-app-application-1.onrender.com"
 ].filter(Boolean);
 
