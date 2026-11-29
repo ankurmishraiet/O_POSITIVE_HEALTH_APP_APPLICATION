@@ -7,9 +7,6 @@ import {
   ShieldCheck,
   Users,
   LayoutGrid,
-  LayoutDashboard,
-  Building2,
-  PlayCircle,
   HeartPulse,
   Pill,
   FlaskConical,
@@ -22,7 +19,6 @@ import {
   ArrowDown,
   X,
   Check,
-  Menu,
   ExternalLink,
   MessageCircle,
   Smartphone,
@@ -36,17 +32,6 @@ import {
 
 import { api } from "../../services/serviceApi";
 import { parseContent } from "./parseContent";
-
-/* ------------------------------------------------------------------ */
-/*  SIDEBAR MENU: edit the `to` paths to match your admin routes       */
-/* ------------------------------------------------------------------ */
-const NAV_ITEMS = [
-  { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
-  { label: "App Services", to: "/admin/services", icon: LayoutGrid, active: true },
-  { label: "Hospitals", to: "/admin/hospitals", icon: Building2 },
-  { label: "Videos", to: "/admin/videos", icon: PlayCircle },
-  { label: "Community", to: "/admin/community", icon: Users },
-];
 
 const ICONS = {
   doctor: Stethoscope,
@@ -99,70 +84,11 @@ const normalize = (s) =>
   s.actionType === "video_call" ? { ...s, actionType: "whatsapp" } : s;
 
 const css = `
-/* ---------- Layout with sidebar ---------- */
-.admin-shell {
-  display:flex;
-  min-height:100vh;
-  background:#F5F7FB;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-.admin-main { flex:1; min-width:0; }
-
-.admin-sidebar {
-  width:250px;
-  flex-shrink:0;
-  background:#123D83;
-  color:#fff;
-  display:flex;
-  flex-direction:column;
-  position:sticky;
-  top:0;
-  height:100vh;
-  padding:22px 14px;
-  z-index:10000;
-}
-.sb-brand {
-  display:flex;align-items:center;gap:11px;
-  padding:4px 10px 22px;
-  border-bottom:1px solid #ffffff22;
-  margin-bottom:18px;
-}
-.sb-brand-icon {
-  width:40px;height:40px;border-radius:12px;
-  background:#ffffff1f;
-  display:flex;align-items:center;justify-content:center;
-}
-.sb-brand strong { display:block;font-size:15px;font-weight:750;letter-spacing:-.2px; }
-.sb-brand small { font-size:11px;color:#B7C8E6; }
-.sb-label {
-  font-size:10px;font-weight:700;letter-spacing:.8px;
-  color:#8FA9D6;padding:0 12px 8px;text-transform:uppercase;
-}
-.sb-nav { display:flex;flex-direction:column;gap:4px; }
-.sb-nav a {
-  display:flex;align-items:center;gap:12px;
-  padding:11px 12px;border-radius:10px;
-  color:#D6E2F6;text-decoration:none;
-  font-size:13px;font-weight:600;
-  transition:background .2s,color .2s;
-}
-.sb-nav a:hover { background:#ffffff14;color:#fff; }
-.sb-nav a.active { background:#ffffff26;color:#fff; }
-.sb-footer {
-  margin-top:auto;
-  padding:14px 12px 0;
-  border-top:1px solid #ffffff22;
-  font-size:11px;color:#8FA9D6;
-}
-.sb-toggle { display:none; }
-.sb-overlay { display:none; }
-
 /* ---------- Page ---------- */
 .service-page {
-  min-height: 100vh;
-  background: #F5F7FB;
   padding: 30px;
   color: #172B4D;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 .service-page * { box-sizing: border-box; }
 .service-top {
@@ -364,22 +290,6 @@ const css = `
   .s-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
-/* Tablet / mobile: sidebar slides in from the left */
-@media(max-width:900px) {
-  .admin-sidebar {
-    position:fixed;left:0;top:0;
-    transform:translateX(-100%);
-    transition:transform .25s ease;
-    box-shadow:0 0 40px #0003;
-  }
-  .admin-sidebar.open { transform:translateX(0); }
-  .sb-overlay.open {
-    display:block;position:fixed;inset:0;
-    background:rgba(13,28,54,.45);z-index:9999;
-  }
-  .sb-toggle { display:inline-flex; }
-}
-
 @media(max-width:650px) {
   .service-page { padding:17px 13px; }
   .service-heading h1 { font-size:21px; }
@@ -397,41 +307,6 @@ const css = `
   .s-modal-footer { padding:14px 18px; }
 }
 `;
-
-/* ------------------------------------------------------------------ */
-/*  Sidebar                                                            */
-/* ------------------------------------------------------------------ */
-function Sidebar({ open, onClose }) {
-  return (
-    <>
-      <div className={`sb-overlay ${open ? "open" : ""}`} onClick={onClose} />
-
-      <aside className={`admin-sidebar ${open ? "open" : ""}`}>
-        <div className="sb-brand">
-          <div className="sb-brand-icon">
-            <HeartPulse size={22} />
-          </div>
-          <div>
-            <strong>O+ Health</strong>
-            <small>Admin Panel</small>
-          </div>
-        </div>
-
-        <div className="sb-label">Menu</div>
-        <nav className="sb-nav">
-          {NAV_ITEMS.map(({ label, to, icon: Icon, active }) => (
-            <a key={to} href={to} className={active ? "active" : ""}>
-              <Icon size={18} />
-              {label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="sb-footer">Manage your mobile app content</div>
-      </aside>
-    </>
-  );
-}
 
 function ServiceIcon({ iconKey, iconUrl, size = 23 }) {
   const Icon = ICONS[iconKey] || LayoutGrid;
@@ -789,7 +664,6 @@ export default function AdminService() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const load = async () => {
     try {
@@ -890,325 +764,307 @@ export default function AdminService() {
     <>
       <style>{css}</style>
 
-      <div className="admin-shell">
-        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-        <main className="admin-main">
-          <div className="service-page">
-            {/* HEADER */}
-            <header className="service-top">
-              <div className="service-heading">
-                <button
-                  className="s-icon-btn sb-toggle"
-                  onClick={() => setSidebarOpen(true)}
-                  aria-label="Open menu"
-                >
-                  <Menu size={19} />
-                </button>
-
-                <div className="service-heading-icon">
-                  <HeartPulse size={27} />
-                </div>
-                <div>
-                  <h1>App Services</h1>
-                  <p>Manage and organize services available in your mobile app.</p>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: 9 }}>
-                <button className="s-btn" onClick={load} disabled={loading}>
-                  <RefreshCw size={15} className={loading ? "s-spin" : ""} />
-                  Refresh
-                </button>
-
-                <button
-                  className="s-btn s-primary"
-                  onClick={() => setEditing({ ...empty })}
-                >
-                  <Plus size={17} />
-                  Add Service
-                </button>
-              </div>
-            </header>
-
-            {/* ERROR */}
-            {err && (
-              <div className="s-error-banner">
-                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <AlertCircle size={17} />
-                  {err}
-                </span>
-                <button onClick={() => setErr("")}>
-                  <X size={17} />
-                </button>
-              </div>
-            )}
-
-            {/* STATISTICS */}
-            <section className="s-stats">
-              <div className="s-stat">
-                <div
-                  className="s-stat-icon"
-                  style={{ background: "#EAF3FC", color: "#087BC1" }}
-                >
-                  <LayoutGrid size={21} />
-                </div>
-                <div>
-                  <small>Total Services</small>
-                  <strong>{stats.total}</strong>
-                </div>
-              </div>
-
-              <div className="s-stat">
-                <div
-                  className="s-stat-icon"
-                  style={{ background: "#EAF8EF", color: "#35A65B" }}
-                >
-                  <Check size={21} />
-                </div>
-                <div>
-                  <small>Active Services</small>
-                  <strong>{stats.active}</strong>
-                </div>
-              </div>
-
-              <div className="s-stat">
-                <div
-                  className="s-stat-icon"
-                  style={{ background: "#FFF0F0", color: "#EF4653" }}
-                >
-                  <EyeOff size={21} />
-                </div>
-                <div>
-                  <small>Inactive Services</small>
-                  <strong>{stats.inactive}</strong>
-                </div>
-              </div>
-
-              <div className="s-stat">
-                <div
-                  className="s-stat-icon"
-                  style={{ background: "#F4ECFA", color: "#72259A" }}
-                >
-                  <FileCode size={21} />
-                </div>
-                <div>
-                  <small>Custom Pages</small>
-                  <strong>{stats.custom}</strong>
-                </div>
-              </div>
-            </section>
-
-            {/* SEARCH AND FILTER */}
-            <section className="s-toolbar">
-              <div className="s-search">
-                <Search size={17} />
-                <input
-                  placeholder="Search services by name or slug..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                {search && (
-                  <button
-                    onClick={() => setSearch("")}
-                    style={{
-                      border: 0,
-                      background: "none",
-                      cursor: "pointer",
-                      color: "#8491A5",
-                    }}
-                  >
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
-
-              <div className="s-filters">
-                {[
-                  ["all", "All Services"],
-                  ["active", "Active"],
-                  ["inactive", "Inactive"],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    className={`s-filter ${filter === key ? "active" : ""}`}
-                    onClick={() => setFilter(key)}
-                  >
-                    {label}
-                    {key === "all" && ` (${stats.total})`}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <div className="s-results">
-              Showing <b>{filtered.length}</b> of <b>{items.length}</b> services
+      <div className="service-page">
+        {/* HEADER */}
+        <header className="service-top">
+          <div className="service-heading">
+            <div className="service-heading-icon">
+              <HeartPulse size={27} />
             </div>
+            <div>
+              <h1>App Services</h1>
+              <p>Manage and organize services available in your mobile app.</p>
+            </div>
+          </div>
 
-            {/* SERVICE CARDS */}
-            {loading ? (
-              <div className="s-loader">
-                <LoaderCircle size={21} className="s-spin" />
-                Loading services...
-              </div>
-            ) : (
-              <section className="s-grid">
-                {filtered.length === 0 ? (
-                  <div className="s-empty">
-                    <div className="s-empty-icon">
-                      <Search size={26} />
-                    </div>
-                    <h3>No services found</h3>
-                    <p>
-                      {search
-                        ? "Try another search keyword."
-                        : "Start by adding your first app service."}
-                    </p>
-                    {!search && (
-                      <button
-                        className="s-btn s-primary"
-                        onClick={() => setEditing({ ...empty })}
-                      >
-                        <Plus size={16} />
-                        Add Your First Service
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  filtered.map((s) => {
-                    const originalIndex = items.findIndex(
-                      (item) => item._id === s._id
-                    );
+          <div style={{ display: "flex", gap: 9 }}>
+            <button className="s-btn" onClick={load} disabled={loading}>
+              <RefreshCw size={15} className={loading ? "s-spin" : ""} />
+              Refresh
+            </button>
 
-                    const ActionIcon =
-                      ACTION_ICONS[s.actionType] || ExternalLink;
+            <button
+              className="s-btn s-primary"
+              onClick={() => setEditing({ ...empty })}
+            >
+              <Plus size={17} />
+              Add Service
+            </button>
+          </div>
+        </header>
 
-                    return (
-                      <article className="s-card" key={s._id}>
-                        <div className="s-card-top">
-                          <ServiceIcon
-                            iconKey={s.iconKey}
-                            iconUrl={s.iconUrl}
-                          />
+        {/* ERROR */}
+        {err && (
+          <div className="s-error-banner">
+            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <AlertCircle size={17} />
+              {err}
+            </span>
+            <button onClick={() => setErr("")}>
+              <X size={17} />
+            </button>
+          </div>
+        )}
 
-                          <span
-                            className={`s-status ${
-                              s.isActive ? "active" : "inactive"
-                            }`}
-                          >
-                            <span className="s-dot" />
-                            {s.isActive ? "Active" : "Inactive"}
-                          </span>
-                        </div>
+        {/* STATISTICS */}
+        <section className="s-stats">
+          <div className="s-stat">
+            <div
+              className="s-stat-icon"
+              style={{ background: "#EAF3FC", color: "#087BC1" }}
+            >
+              <LayoutGrid size={21} />
+            </div>
+            <div>
+              <small>Total Services</small>
+              <strong>{stats.total}</strong>
+            </div>
+          </div>
 
-                        <h3>{s.title}</h3>
-                        <p className="s-card-desc">
-                          {s.description || "No description added yet."}
-                        </p>
+          <div className="s-stat">
+            <div
+              className="s-stat-icon"
+              style={{ background: "#EAF8EF", color: "#35A65B" }}
+            >
+              <Check size={21} />
+            </div>
+            <div>
+              <small>Active Services</small>
+              <strong>{stats.active}</strong>
+            </div>
+          </div>
 
-                        <div className="s-card-meta">
-                          <div className="s-action-label">
-                            <ActionIcon size={15} />
-                            {ACTIONS[s.actionType] || s.actionType}
-                          </div>
-                          <span
-                            style={{
-                              fontSize: 10,
-                              color: "#9AA5B5",
-                              maxWidth: "43%",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {targetLabel(s)}
-                          </span>
-                        </div>
+          <div className="s-stat">
+            <div
+              className="s-stat-icon"
+              style={{ background: "#FFF0F0", color: "#EF4653" }}
+            >
+              <EyeOff size={21} />
+            </div>
+            <div>
+              <small>Inactive Services</small>
+              <strong>{stats.inactive}</strong>
+            </div>
+          </div>
 
-                        <div className="s-card-bottom">
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 8,
-                            }}
-                          >
-                            <button
-                              className={`s-toggle ${s.isActive ? "on" : ""}`}
-                              onClick={() => toggle(s)}
-                              title={
-                                s.isActive
-                                  ? "Deactivate service"
-                                  : "Activate service"
-                              }
-                              aria-label="Toggle service status"
-                            >
-                              <span />
-                            </button>
-                            <span style={{ fontSize: 11, color: "#8491A5" }}>
-                              {s.isActive ? "Visible in app" : "Hidden from app"}
-                            </span>
-                          </div>
+          <div className="s-stat">
+            <div
+              className="s-stat-icon"
+              style={{ background: "#F4ECFA", color: "#72259A" }}
+            >
+              <FileCode size={21} />
+            </div>
+            <div>
+              <small>Custom Pages</small>
+              <strong>{stats.custom}</strong>
+            </div>
+          </div>
+        </section>
 
-                          <div className="s-card-actions">
-                            <div className="s-order">
-                              <button
-                                className="s-icon-btn"
-                                onClick={() => move(originalIndex, -1)}
-                                disabled={originalIndex === 0}
-                                title="Move up"
-                              >
-                                <ArrowUp size={15} />
-                              </button>
-                              <button
-                                className="s-icon-btn"
-                                onClick={() => move(originalIndex, 1)}
-                                disabled={originalIndex === items.length - 1}
-                                title="Move down"
-                              >
-                                <ArrowDown size={15} />
-                              </button>
-                            </div>
-
-                            <button
-                              className="s-icon-btn"
-                              onClick={() => setEditing(s)}
-                              title="Edit service"
-                            >
-                              <Pencil size={15} />
-                            </button>
-
-                            <button
-                              className="s-icon-btn"
-                              style={{ color: "#EF4653" }}
-                              onClick={() => del(s)}
-                              title="Delete service"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })
-                )}
-              </section>
-            )}
-
-            {/* ADD / EDIT MODAL */}
-            {editing && (
-              <ServiceForm
-                key={editing._id || "new-service"}
-                initial={editing}
-                onCancel={() => setEditing(null)}
-                onSave={() => {
-                  setEditing(null);
-                  load();
+        {/* SEARCH AND FILTER */}
+        <section className="s-toolbar">
+          <div className="s-search">
+            <Search size={17} />
+            <input
+              placeholder="Search services by name or slug..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                style={{
+                  border: 0,
+                  background: "none",
+                  cursor: "pointer",
+                  color: "#8491A5",
                 }}
-              />
+              >
+                <X size={15} />
+              </button>
             )}
           </div>
-        </main>
+
+          <div className="s-filters">
+            {[
+              ["all", "All Services"],
+              ["active", "Active"],
+              ["inactive", "Inactive"],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                className={`s-filter ${filter === key ? "active" : ""}`}
+                onClick={() => setFilter(key)}
+              >
+                {label}
+                {key === "all" && ` (${stats.total})`}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <div className="s-results">
+          Showing <b>{filtered.length}</b> of <b>{items.length}</b> services
+        </div>
+
+        {/* SERVICE CARDS */}
+        {loading ? (
+          <div className="s-loader">
+            <LoaderCircle size={21} className="s-spin" />
+            Loading services...
+          </div>
+        ) : (
+          <section className="s-grid">
+            {filtered.length === 0 ? (
+              <div className="s-empty">
+                <div className="s-empty-icon">
+                  <Search size={26} />
+                </div>
+                <h3>No services found</h3>
+                <p>
+                  {search
+                    ? "Try another search keyword."
+                    : "Start by adding your first app service."}
+                </p>
+                {!search && (
+                  <button
+                    className="s-btn s-primary"
+                    onClick={() => setEditing({ ...empty })}
+                  >
+                    <Plus size={16} />
+                    Add Your First Service
+                  </button>
+                )}
+              </div>
+            ) : (
+              filtered.map((s) => {
+                const originalIndex = items.findIndex(
+                  (item) => item._id === s._id
+                );
+
+                const ActionIcon = ACTION_ICONS[s.actionType] || ExternalLink;
+
+                return (
+                  <article className="s-card" key={s._id}>
+                    <div className="s-card-top">
+                      <ServiceIcon iconKey={s.iconKey} iconUrl={s.iconUrl} />
+
+                      <span
+                        className={`s-status ${
+                          s.isActive ? "active" : "inactive"
+                        }`}
+                      >
+                        <span className="s-dot" />
+                        {s.isActive ? "Active" : "Inactive"}
+                      </span>
+                    </div>
+
+                    <h3>{s.title}</h3>
+                    <p className="s-card-desc">
+                      {s.description || "No description added yet."}
+                    </p>
+
+                    <div className="s-card-meta">
+                      <div className="s-action-label">
+                        <ActionIcon size={15} />
+                        {ACTIONS[s.actionType] || s.actionType}
+                      </div>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          color: "#9AA5B5",
+                          maxWidth: "43%",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {targetLabel(s)}
+                      </span>
+                    </div>
+
+                    <div className="s-card-bottom">
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                        }}
+                      >
+                        <button
+                          className={`s-toggle ${s.isActive ? "on" : ""}`}
+                          onClick={() => toggle(s)}
+                          title={
+                            s.isActive
+                              ? "Deactivate service"
+                              : "Activate service"
+                          }
+                          aria-label="Toggle service status"
+                        >
+                          <span />
+                        </button>
+                        <span style={{ fontSize: 11, color: "#8491A5" }}>
+                          {s.isActive ? "Visible in app" : "Hidden from app"}
+                        </span>
+                      </div>
+
+                      <div className="s-card-actions">
+                        <div className="s-order">
+                          <button
+                            className="s-icon-btn"
+                            onClick={() => move(originalIndex, -1)}
+                            disabled={originalIndex === 0}
+                            title="Move up"
+                          >
+                            <ArrowUp size={15} />
+                          </button>
+                          <button
+                            className="s-icon-btn"
+                            onClick={() => move(originalIndex, 1)}
+                            disabled={originalIndex === items.length - 1}
+                            title="Move down"
+                          >
+                            <ArrowDown size={15} />
+                          </button>
+                        </div>
+
+                        <button
+                          className="s-icon-btn"
+                          onClick={() => setEditing(s)}
+                          title="Edit service"
+                        >
+                          <Pencil size={15} />
+                        </button>
+
+                        <button
+                          className="s-icon-btn"
+                          style={{ color: "#EF4653" }}
+                          onClick={() => del(s)}
+                          title="Delete service"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </section>
+        )}
+
+        {/* ADD / EDIT MODAL */}
+        {editing && (
+          <ServiceForm
+            key={editing._id || "new-service"}
+            initial={editing}
+            onCancel={() => setEditing(null)}
+            onSave={() => {
+              setEditing(null);
+              load();
+            }}
+          />
+        )}
       </div>
     </>
   );
