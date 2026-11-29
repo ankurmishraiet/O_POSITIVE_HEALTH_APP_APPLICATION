@@ -113,25 +113,64 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
 
-  const handleSubmit = async (e) => {
+//   const handleSubmit = async (e) => {
+//   e.preventDefault();
+//   try {
+//     const res = await fetch("http://localhost:5000/api/admin/login", {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ email, password }),
+//     });
+//     const data = await res.json();
+//     if (!res.ok) {
+//       alert(data.message);
+//       return;
+//     }
+//     localStorage.setItem("adminToken", data.token);
+//     navigate("/admin/dashboard");
+//   } catch (err) {
+//     alert("Server se connect nahi ho paya");
+//   }
+// };
+
+
+
+
+
+
+
+
+const API_ORIGIN =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+const handleSubmit = async (e) => {
   e.preventDefault();
+
   try {
-    const res = await fetch("http://localhost:5000/api/admin/login", {
+    const res = await fetch(`${API_ORIGIN}/api/admin/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ email, password }),
     });
+
     const data = await res.json();
+
     if (!res.ok) {
-      alert(data.message);
+      alert(data.message || "Login failed");
       return;
     }
+
     localStorage.setItem("adminToken", data.token);
     navigate("/admin/dashboard");
+
   } catch (err) {
+    console.error("Admin Login Error:", err);
     alert("Server se connect nahi ho paya");
   }
 };
+
 
   return (
     <div className="op-page">
