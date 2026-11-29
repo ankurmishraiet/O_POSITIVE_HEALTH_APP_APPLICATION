@@ -13,6 +13,12 @@ import {
   MedicalLoanApplications,
 } from "../pages/Admin/ApplicationsPage";
 
+// import ComingSoon from "../pages/Admin/ComingSoon";
+import Doctors from "../pages/Admin/Doctors";
+import Hospitals from "../pages/Admin/Hospitals";
+import Videos from "../pages/Admin/Videos";
+import Articles from "../pages/Admin/Articles";
+import Feedback from "../pages/Admin/Feedback";
 export default function AppRoutes() {
   return (
     <Routes>
@@ -32,6 +38,17 @@ export default function AppRoutes() {
         <Route path="medical-loan" element={<MedicalLoanApplications />} />
         <Route path="community" element={<CommunityAdminPage />} />
         <Route path="/admin/feedback" element={<AdminFeedback />} />
+        <Route path="doctors" element={<Doctors />} />
+        <Route path="hospitals" element={<Hospitals />} />
+        <Route path="videos" element={<Videos />} />
+        <Route path="articles" element={<Articles />} />
+        <Route path="feedback" element={<Feedback />} />
+        {/* <Route path="patients" element={<ComingSoon title="Patients" />} />
+        <Route path="appointments" element={<ComingSoon title="Appointments" />} />
+        <Route path="reports" element={<ComingSoon title="Reports" />} />
+        <Route path="pharmacy" element={<ComingSoon title="Pharmacy" />} />
+        <Route path="locations" element={<ComingSoon title="Locations" />} />
+        <Route path="notifications" element={<ComingSoon title="Notifications" />} /> */}
       </Route>
     </Routes>
   );
