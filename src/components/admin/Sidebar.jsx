@@ -7,18 +7,12 @@ import { listAppointments } from "../../services/appointmentApi";
 const menu = [
   ["Dashboard", "/admin/dashboard"],
   ["Service Management", "/admin/services"], // NEW
-  ["Patients", "/admin/patients"],
-  ["Appointments", "/admin/appointments"],
   ["Appointment Requests", "/admin/appointment-requests"],
   ["Insurance Applications", "/admin/insurance"],
   ["Medical Loan Applications", "/admin/medical-loan"],
   ["Community", "/admin/community"],
   ["Feedback", "/admin/feedback"],
   ["Conditions", "/admin/conditions"],
-  ["Reports", "/admin/reports"],
-  ["Pharmacy", "/admin/pharmacy"],
-  ["Locations", "/admin/locations"],
-  ["Notifications", "/admin/notifications"],
     ["Doctors", "/admin/doctors"],
   ["Hospitals", "/admin/hospitals"],
   ["Videos", "/admin/videos"],
