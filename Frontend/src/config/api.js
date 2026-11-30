@@ -1,12 +1,13 @@
 import Constants from 'expo-constants';
 
-const host = Constants.expoConfig?.hostUri?.split(':')[0] || 'localhost';
+// Render par deploy kiya hua backend
+const SERVER_URL = 'https://o-positive-health-app-application.onrender.com';
 
-export const BASE_URL = 'http://' + host + ':5000/api';
+export const BASE_URL = SERVER_URL + '/api';
 
 export const showImage = (url) => {
   if (!url) return null;
-  return url.startsWith('/') ? 'http://' + host + ':5000' + url : url;
+  return url.startsWith('/') ? SERVER_URL + url : url;
 };
 
 // ---- NEW: used by the Services feature ----
