@@ -24,7 +24,25 @@ const appointmentRoutes = require("./routes/appointments/appointmentRoutes");
 const app = express();
 
 // Middleware
-app.use(cors());
+// Middleware
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:8081",
+   "http://localhost:5173",
+  "https://o-positive-health-app-application-1.onrender.com"
+].filter(Boolean);
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  credentials: true
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

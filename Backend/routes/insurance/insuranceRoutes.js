@@ -27,7 +27,18 @@ router.post(
   upload.single("insuranceDocument"),
   (req, res, next) => {
     console.log("BODY:", req.body);
-    console.log("FILE:", req.file);
+    // Don't print req.file directly: it contains the whole file buffer
+    console.log(
+      "FILE:",
+      req.file
+        ? {
+            fieldname: req.file.fieldname,
+            originalname: req.file.originalname,
+            mimetype: req.file.mimetype,
+            size: req.file.size,
+          }
+        : "no file received"
+    );
     next();
   },
   createInsuranceApplication
