@@ -19,6 +19,10 @@ import Hospitals from "../pages/Admin/Hospitals";
 import Videos from "../pages/Admin/Videos";
 import Articles from "../pages/Admin/Articles";
 import Feedback from "../pages/Admin/Feedback";
+import Gallery from "../pages/Admin/Gallery";
+import Newsletter from "../pages/Admin/Newsletter";
+import AppPages from "../pages/Admin/AppPages";
+import ContactRequests from "../pages/Admin/ContactRequests";
 export default function AppRoutes() {
   return (
     <Routes>
@@ -42,7 +46,11 @@ export default function AppRoutes() {
         <Route path="hospitals" element={<Hospitals />} />
         <Route path="videos" element={<Videos />} />
         <Route path="articles" element={<Articles />} />
-        <Route path="feedback" element={<Feedback />} />
+        <Route path="gallery" element={<Gallery />} />
+        <Route path="newsletter" element={<Newsletter />} />
+        <Route path="app-pages" element={<AppPages />} />
+        <Route path="contact-requests" element={<ContactRequests />} />
+        <Route path="app-feedback" element={<Feedback />} />
         {/* <Route path="patients" element={<ComingSoon title="Patients" />} />
         <Route path="appointments" element={<ComingSoon title="Appointments" />} />
         <Route path="reports" element={<ComingSoon title="Reports" />} />

@@ -17,7 +17,11 @@ const menu = [
   ["Hospitals", "/admin/hospitals"],
   ["Videos", "/admin/videos"],
   ["Articles", "/admin/articles"],
-    ["Feedback", "/admin/feedback"],
+  ["Gallery", "/admin/gallery"],
+  ["Newsletter", "/admin/newsletter"],
+  ["App Ratings (Rate Us)", "/admin/app-feedback"],
+  ["Contact Requests", "/admin/contact-requests"],
+  ["App Pages", "/admin/app-pages"],
 ];
 
 export default function Sidebar() {
