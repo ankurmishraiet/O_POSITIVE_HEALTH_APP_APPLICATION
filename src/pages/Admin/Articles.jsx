@@ -93,7 +93,7 @@ export default function Articles() {
   };
 
   const deleteArticle = async (id) => {
-    if (!window.confirm("Is article ko delete karna hai?")) return;
+    if (!window.confirm("Delete this article?")) return;
     await fetch(API + "/" + id, { method: "DELETE", headers });
     loadArticles();
   };
@@ -150,7 +150,7 @@ export default function Articles() {
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={4} style={{ padding: 24, textAlign: "center", color: C.muted }}>Koi article nahi mila</td>
+                <td colSpan={4} style={{ padding: 24, textAlign: "center", color: C.muted }}>No articles found</td>
               </tr>
             )}
           </tbody>

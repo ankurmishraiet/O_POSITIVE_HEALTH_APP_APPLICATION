@@ -94,7 +94,7 @@ export default function Videos() {
   };
 
   const deleteVideo = async (id) => {
-    if (!window.confirm("Is video ko delete karna hai?")) return;
+    if (!window.confirm("Delete this video?")) return;
     await fetch(API + "/" + id, { method: "DELETE", headers });
     loadVideos();
   };
@@ -155,7 +155,7 @@ export default function Videos() {
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={4} style={{ padding: 24, textAlign: "center", color: C.muted }}>Koi video nahi mila</td>
+                <td colSpan={4} style={{ padding: 24, textAlign: "center", color: C.muted }}>No videos found</td>
               </tr>
             )}
           </tbody>

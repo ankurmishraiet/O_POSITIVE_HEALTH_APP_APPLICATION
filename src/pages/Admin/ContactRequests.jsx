@@ -30,7 +30,7 @@ export default function ContactRequests() {
   };
 
   const remove = async (id) => {
-    if (!window.confirm("Is request ko delete karna hai?")) return;
+    if (!window.confirm("Delete this request?")) return;
     try {
       await adminRequest(`/contact-requests/${id}`, { method: "DELETE" });
       setRows((prev) => prev.filter((r) => r._id !== id));
@@ -97,7 +97,7 @@ export default function ContactRequests() {
               </tr>
             ))}
             {!loading && rows.length === 0 && (
-              <tr><td colSpan={8} style={{ ...cell, textAlign: "center", color: C.muted }}>Koi request nahi hai</td></tr>
+              <tr><td colSpan={8} style={{ ...cell, textAlign: "center", color: C.muted }}>No requests yet</td></tr>
             )}
           </tbody>
         </table>

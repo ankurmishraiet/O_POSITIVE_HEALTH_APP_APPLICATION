@@ -38,7 +38,7 @@ export default function Feedback() {
   }, [rating]);
 
   const removeFeedback = async (id) => {
-    if (!window.confirm("Is feedback ko delete karna hai?")) return;
+    if (!window.confirm("Delete this feedback?")) return;
     try {
       await adminRequest(`/feedbacks/${id}`, { method: "DELETE" });
       setData((prev) => ({ ...prev, items: prev.items.filter((item) => item._id !== id) }));
@@ -106,7 +106,7 @@ export default function Feedback() {
             ))}
             {!loading && data.items.length === 0 && (
               <tr>
-                <td style={{ ...tdStyle, textAlign: "center" }} colSpan={6}>Abhi koi feedback nahi aaya</td>
+                <td style={{ ...tdStyle, textAlign: "center" }} colSpan={6}>No feedback yet</td>
               </tr>
             )}
           </tbody>

@@ -9,7 +9,7 @@ const PAGES = {
     label: "About Us",
     fields: { title: "Title", tagline: "Blue strip text", phone: "Call number", whatsapp: "WhatsApp number", email: "Email" },
     image: true,
-    sections: { heading: "Heading (optional), jaise Our Vision", body: "Paragraph" },
+    sections: { heading: "Heading (optional), e.g. Our Vision", body: "Paragraph" },
   },
   contact: {
     label: "Contact Us",
@@ -127,7 +127,7 @@ export default function AppPages() {
     try {
       setSaving(true);
       setForm(await adminRequest(`/pages/${pageKey}`, { method: "PUT", body }));
-      setMessage(`Saved. App mein ${config.label} page update ho gaya.`);
+      setMessage(`Saved. The ${config.label} page is updated in the app.`);
     } catch (err) {
       alert(err.message);
     } finally {
@@ -186,7 +186,7 @@ export default function AppPages() {
                   {uploading && <span style={{ fontSize: 13, color: C.muted }}>Uploading...</span>}
                   {form.image && <button type="button" onClick={() => setField("image", "")} style={linkButton(C.red)}>Remove photo</button>}
                 </div>
-                {!form.image && <div style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>Photo na ho to app ki default photo dikhegi</div>}
+                {!form.image && <div style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>If no photo is added, the app shows its default photo</div>}
               </div>
             )}
 

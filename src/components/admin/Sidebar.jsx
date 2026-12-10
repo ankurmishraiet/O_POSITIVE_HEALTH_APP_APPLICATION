@@ -17,7 +17,7 @@ const menu = [
   ["Hospitals", "/admin/hospitals"],
   ["Videos", "/admin/videos"],
   ["Articles", "/admin/articles"],
-  ["Gallery", "/admin/gallery"],
+  ["Uploaded Videos", "/admin/gallery"],
   ["Newsletter", "/admin/newsletter"],
   ["App Ratings (Rate Us)", "/admin/app-feedback"],
   ["Contact Requests", "/admin/contact-requests"],

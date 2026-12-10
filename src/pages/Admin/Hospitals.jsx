@@ -108,7 +108,7 @@ export default function Hospitals() {
   };
 
   const deleteHospital = async (id) => {
-    if (!window.confirm("Is hospital ko delete karna hai?")) return;
+    if (!window.confirm("Delete this hospital?")) return;
     await fetch(API + "/" + id, { method: "DELETE", headers });
     loadHospitals();
   };
@@ -169,7 +169,7 @@ export default function Hospitals() {
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={6} style={{ padding: 24, textAlign: "center", color: C.muted }}>Koi hospital nahi mila</td>
+                <td colSpan={6} style={{ padding: 24, textAlign: "center", color: C.muted }}>No hospitals found</td>
               </tr>
             )}
           </tbody>

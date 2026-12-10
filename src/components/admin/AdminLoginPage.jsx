@@ -129,7 +129,7 @@ export default function LoginPage() {
 //     localStorage.setItem("adminToken", data.token);
 //     navigate("/admin/dashboard");
 //   } catch (err) {
-//     alert("Server se connect nahi ho paya");
+//     alert("Could not connect to the server. Please check your internet.");
 //   }
 // };
 
@@ -167,7 +167,7 @@ const handleSubmit = async (e) => {
 
   } catch (err) {
     console.error("Admin Login Error:", err);
-    alert("Server se connect nahi ho paya");
+    alert("Could not connect to the server. Please check your internet.");
   }
 };
 

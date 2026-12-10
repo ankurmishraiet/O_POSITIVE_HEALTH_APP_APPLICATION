@@ -27,7 +27,7 @@ export default function Newsletter() {
   }, []);
 
   const removeSubscriber = async (id) => {
-    if (!window.confirm("Is subscriber ko hatana hai?")) return;
+    if (!window.confirm("Remove this subscriber?")) return;
     try {
       await adminRequest(`/newsletter/${id}`, { method: "DELETE" });
       setSubscribers((prev) => prev.filter((s) => s._id !== id));
@@ -85,7 +85,7 @@ export default function Newsletter() {
             ))}
             {!loading && shown.length === 0 && (
               <tr>
-                <td colSpan={4} style={{ padding: 24, textAlign: "center", color: C.muted }}>Koi subscriber nahi mila</td>
+                <td colSpan={4} style={{ padding: 24, textAlign: "center", color: C.muted }}>No subscribers found</td>
               </tr>
             )}
           </tbody>

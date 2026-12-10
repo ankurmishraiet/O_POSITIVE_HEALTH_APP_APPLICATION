@@ -115,7 +115,7 @@ export default function Doctors() {
   };
 
   const deleteDoctor = async (id) => {
-    if (!window.confirm("Is doctor ko delete karna hai?")) return;
+    if (!window.confirm("Delete this doctor?")) return;
     await fetch(API + "/" + id, { method: "DELETE", headers });
     loadDoctors();
   };
@@ -177,7 +177,7 @@ export default function Doctors() {
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={7} style={{ padding: 24, textAlign: "center", color: C.muted }}>Koi doctor nahi mila</td>
+                <td colSpan={7} style={{ padding: 24, textAlign: "center", color: C.muted }}>No doctors found</td>
               </tr>
             )}
           </tbody>

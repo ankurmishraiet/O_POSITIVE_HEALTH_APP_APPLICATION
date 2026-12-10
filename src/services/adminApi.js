@@ -14,3 +14,17 @@ export const adminRequest = async (path, { method = "GET", body } = {}) => {
   if (!res.ok) throw new Error(data.message || "Request failed");
   return data;
 };
+
+// Sends a video file to the backend, which stores it on Cloudinary and returns { url, thumbnail }
+export const uploadVideo = async (file) => {
+  const body = new FormData();
+  body.append("video", file);
+  const res = await fetch(BASE + "/upload-video", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + localStorage.getItem("adminToken") },
+    body,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || "Video upload failed");
+  return data;
+};

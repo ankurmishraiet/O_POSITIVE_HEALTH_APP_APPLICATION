@@ -15,13 +15,13 @@ const uploadImage = async (file) => {
 
     const data = await res.json();
     if (!res.ok) {
-      alert(data.message || "Upload nahi hua");
+      alert(data.message || "Upload failed");
       return null;
     }
     return data.url;
   } catch (err) {
     // Server na mile to bhi Uploading... atke nahi
-    alert("Upload nahi hua, dobara try karo");
+    alert("Upload failed. Please try again.");
     return null;
   }
 };
