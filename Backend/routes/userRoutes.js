@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { register, login, forgotPassword, resetPassword } = require('../controllers/user/userAuthController');
-const { getProfile, updateProfile } = require('../controllers/user/userProfileController');
+const { getProfile, updateProfile, changePassword } = require('../controllers/user/userProfileController');
 const { getMembers, addMember, updateMember, deleteMember } = require('../controllers/user/familyController');
 const { sendOtp, verifyOtp } = require('../controllers/user/otpAuthController');
 const { search, getCities } = require('../controllers/user/searchController');
@@ -41,6 +41,7 @@ router.post('/chat', chat);
 
 router.get('/profile', userProtect, getProfile);
 router.put('/profile', userProtect, updateProfile);
+router.put('/profile/password', userProtect, changePassword);
 
 router.get('/family', userProtect, getMembers);
 router.post('/family', userProtect, addMember);

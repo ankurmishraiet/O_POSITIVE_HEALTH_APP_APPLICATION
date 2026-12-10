@@ -6,7 +6,7 @@ const addFeedback = async (req, res) => {
     const ratingNumber = Number(rating);
 
     if (!ratingNumber || ratingNumber < 1 || ratingNumber > 5) {
-      return res.status(400).json({ message: 'Pehle rating chuno' });
+      return res.status(400).json({ message: 'Please select a rating' });
     }
 
     const feedback = await Feedback.create({

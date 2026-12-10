@@ -16,7 +16,7 @@ const register = async (req, res) => {
     const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Naam, email aur password teeno daalo' });
+      return res.status(400).json({ message: 'Please enter name, email and password' });
     }
     if (!isStrongPassword(password)) {
       return res.status(400).json({ message: PASSWORD_RULE_MESSAGE });
@@ -29,7 +29,7 @@ const register = async (req, res) => {
 
     const exists = await User.findOne({ email: email.toLowerCase().trim() });
     if (exists) {
-      return res.status(400).json({ message: 'Is email se account pehle se hai' });
+      return res.status(400).json({ message: 'An account with this email already exists' });
     }
 
     const hashed = await bcrypt.hash(password, 10);
@@ -51,7 +51,7 @@ const login = async (req, res) => {
     const identifier = String(req.body.identifier || req.body.email || '').trim();
 
     if (!identifier || !password) {
-      return res.status(400).json({ message: 'Mobile number/email aur password daalo' });
+      return res.status(400).json({ message: 'Please enter mobile number or email and password' });
     }
 
     const phone = normalizePhone(identifier);
@@ -59,7 +59,7 @@ const login = async (req, res) => {
 
     const user = await User.findOne(query);
     if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
-      return res.status(400).json({ message: 'Mobile/email ya password galat hai' });
+      return res.status(400).json({ message: 'Incorrect mobile/email or password' });
     }
 
     res.json({ token: makeToken(user), user: user.toPublic() });
@@ -74,12 +74,12 @@ const forgotPassword = async (req, res) => {
     const { email } = req.body;
 
     if (!email) {
-      return res.status(400).json({ message: 'Email daalo' });
+      return res.status(400).json({ message: 'Please enter your email' });
     }
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
-      return res.status(404).json({ message: 'Is email se koi account nahi mila' });
+      return res.status(404).json({ message: 'No account found with this email' });
     }
 
     const code = String(Math.floor(100000 + Math.random() * 900000));
@@ -93,10 +93,10 @@ const forgotPassword = async (req, res) => {
       'Your OTP is ' + code + '. It is valid for 10 minutes.'
     );
 
-    res.json({ message: 'OTP aapke email par bhej diya gaya' });
+    res.json({ message: 'OTP sent to your email' });
   } catch (err) {
     console.log('FORGOT PASSWORD ERROR:', err.message);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: 'Could not send the OTP email. Please try again later.' });
   }
 };
 
@@ -106,7 +106,7 @@ const resetPassword = async (req, res) => {
     const { email, otp, newPassword } = req.body;
 
     if (!email || !otp || !newPassword) {
-      return res.status(400).json({ message: 'Email, OTP aur naya password daalo' });
+      return res.status(400).json({ message: 'Please enter email, OTP and new password' });
     }
     if (!isStrongPassword(newPassword)) {
       return res.status(400).json({ message: PASSWORD_RULE_MESSAGE });
@@ -114,15 +114,15 @@ const resetPassword = async (req, res) => {
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user || !user.resetCode || user.resetCode !== otp) {
-      return res.status(400).json({ message: 'OTP galat hai' });
+      return res.status(400).json({ message: 'Incorrect OTP' });
     }
     if (user.resetCodeExpiry < new Date()) {
-      return res.status(400).json({ message: 'OTP expire ho gaya' });
+      return res.status(400).json({ message: 'OTP has expired' });
     }
 
     // Naya password purane jaisa nahi hona chahiye
     if (user.password && (await bcrypt.compare(newPassword, user.password))) {
-      return res.status(400).json({ message: 'Naya password purane se alag rakho' });
+      return res.status(400).json({ message: 'New password must be different from the old one' });
     }
 
     user.password = await bcrypt.hash(newPassword, 10);
@@ -130,7 +130,7 @@ const resetPassword = async (req, res) => {
     user.resetCodeExpiry = undefined;
     await user.save();
 
-    res.json({ message: 'Password badal gaya, ab login karo' });
+    res.json({ message: 'Password changed. Please log in.' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }

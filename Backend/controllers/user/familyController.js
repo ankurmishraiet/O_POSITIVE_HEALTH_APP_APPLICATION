@@ -14,20 +14,20 @@ const ageFromDob = (dob) => {
 
 // Returns { data } with clean values, or { error }
 const parseMember = ({ name, relation, dob, mobile, gender }) => {
-  if (!name || !name.trim()) return { error: 'Naam daalo' };
-  if (!RELATIONS.includes(relation)) return { error: 'Relation chuno' };
-  if (!GENDERS.includes(gender)) return { error: 'Gender chuno' };
+  if (!name || !name.trim()) return { error: 'Please enter a name' };
+  if (!RELATIONS.includes(relation)) return { error: 'Please select a relation' };
+  if (!GENDERS.includes(gender)) return { error: 'Please select gender' };
 
   const birthDate = new Date(dob);
-  if (!dob || Number.isNaN(birthDate.getTime())) return { error: 'Sahi date of birth daalo' };
-  if (birthDate > new Date()) return { error: 'Date of birth future ki nahi ho sakti' };
+  if (!dob || Number.isNaN(birthDate.getTime())) return { error: 'Please enter a valid date of birth' };
+  if (birthDate > new Date()) return { error: 'Date of birth cannot be in the future' };
 
   const age = ageFromDob(birthDate);
-  if (age > 120) return { error: 'Sahi date of birth daalo' };
+  if (age > 120) return { error: 'Please enter a valid date of birth' };
 
   const cleanMobile = String(mobile || '').replace(/\D/g, '');
   if (cleanMobile && !/^[6-9]\d{9}$/.test(cleanMobile)) {
-    return { error: 'Sahi 10 digit mobile number daalo' };
+    return { error: 'Please enter a valid 10-digit mobile number' };
   }
 
   return {
@@ -66,7 +66,7 @@ const updateMember = async (req, res) => {
       data,
       { returnDocument: 'after' }
     );
-    if (!member) return res.status(404).json({ message: 'Member nahi mila' });
+    if (!member) return res.status(404).json({ message: 'Member not found' });
 
     res.json(member);
   } catch (err) {
@@ -77,7 +77,7 @@ const updateMember = async (req, res) => {
 const deleteMember = async (req, res) => {
   try {
     const member = await FamilyMember.findOneAndDelete({ _id: req.params.id, user: req.user._id });
-    if (!member) return res.status(404).json({ message: 'Member nahi mila' });
+    if (!member) return res.status(404).json({ message: 'Member not found' });
 
     res.json({ message: 'Member hata diya' });
   } catch (err) {

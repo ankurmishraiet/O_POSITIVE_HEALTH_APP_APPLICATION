@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Image, Pressable, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import OnboardingArrows from "../../components/onboarding/OnboardingArrows";
 
 export default function OnboardingIndex() {
   const router = useRouter();
@@ -11,6 +12,7 @@ export default function OnboardingIndex() {
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       <View className="flex-1 overflow-hidden bg-white">
+        <OnboardingArrows next="/onboarding/doctors" showBack={false} />
         {/* Decorative background shapes */}
         <Image
           source={require("../../../assets/images/Vector.png")}

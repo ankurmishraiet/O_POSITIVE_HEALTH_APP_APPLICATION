@@ -9,12 +9,12 @@ const createRequest = async (req, res) => {
     const { type, name, speciality, city, message } = req.body;
     const mobile = String(req.body.mobile || '').replace(/\D/g, '');
 
-    if (!TYPES.includes(type)) return res.status(400).json({ message: 'Type chuno' });
-    if (!name || !name.trim()) return res.status(400).json({ message: 'Naam daalo' });
-    if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ message: 'Sahi 10 digit mobile number daalo' });
+    if (!TYPES.includes(type)) return res.status(400).json({ message: 'Please select a type' });
+    if (!name || !name.trim()) return res.status(400).json({ message: 'Please enter a name' });
+    if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ message: 'Please enter a valid 10-digit mobile number' });
 
     await ContactRequest.create({ type, name: name.trim(), mobile, speciality, city, message });
-    res.status(201).json({ message: 'Shukriya! Hamari team jaldi aapse contact karegi.' });
+    res.status(201).json({ message: 'Thank you! Our team will contact you soon.' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
@@ -40,9 +40,9 @@ const listRequests = async (req, res) => {
 
 const updateStatus = async (req, res) => {
   try {
-    if (!STATUSES.includes(req.body.status)) return res.status(400).json({ message: 'Status galat hai' });
+    if (!STATUSES.includes(req.body.status)) return res.status(400).json({ message: 'Invalid status' });
     const item = await ContactRequest.findByIdAndUpdate(req.params.id, { status: req.body.status }, { returnDocument: 'after' });
-    if (!item) return res.status(404).json({ message: 'Request nahi mili' });
+    if (!item) return res.status(404).json({ message: 'Request not found' });
     res.json(item);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -52,8 +52,8 @@ const updateStatus = async (req, res) => {
 const deleteRequest = async (req, res) => {
   try {
     const item = await ContactRequest.findByIdAndDelete(req.params.id);
-    if (!item) return res.status(404).json({ message: 'Request nahi mili' });
-    res.json({ message: 'Request delete ho gayi' });
+    if (!item) return res.status(404).json({ message: 'Request not found' });
+    res.json({ message: 'Request deleted' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }

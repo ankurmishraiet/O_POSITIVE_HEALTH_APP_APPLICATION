@@ -47,9 +47,9 @@ export default function AppointmentsScreen() {
       setItems(res.data || []);
     } catch (err) {
       if (err.response && err.response.status === 401) {
-        setError("Apni appointments dekhne ke liye pehle login karo.");
+        setError("Please log in to see your appointments.");
       } else {
-        setError("Appointments load nahi hui. Dobara try karo.");
+        setError("Could not load appointments. Please try again.");
       }
     } finally {
       setLoading(false);

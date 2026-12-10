@@ -22,7 +22,7 @@ export default function AllVideos() {
         const data = await res.json();
         if (Array.isArray(data)) setVideos(data);
       } catch (err) {
-        console.log('Videos load nahi hue');
+        console.log('Could not load videos');
       }
     };
     loadVideos();

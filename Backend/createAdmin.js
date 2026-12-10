@@ -16,7 +16,7 @@ const run = async () => {
   const hashed = await bcrypt.hash(password, 10);
   await Admin.create({ name, email, password: hashed });
 
-  console.log('Admin ban gaya:', email);
+  console.log('Admin created:', email);
   process.exit(0);
 };
 

@@ -23,7 +23,7 @@ export default function AllDoctors() {
         const data = await res.json();
         if (Array.isArray(data)) setDoctors(data);
       } catch (err) {
-        console.log('Doctors load nahi hue');
+        console.log('Could not load doctors');
       }
     };
     loadDoctors();

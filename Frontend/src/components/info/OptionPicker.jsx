@@ -52,7 +52,7 @@ export default function OptionPicker({ placeholder, value, options, onChange }) 
                   <Text className={`text-base ${item === value ? 'font-bold text-[#0E99C9]' : 'text-slate-800'}`}>{item}</Text>
                 </Pressable>
               )}
-              ListEmptyComponent={<Text className="mt-6 text-center text-slate-500">Kuch nahi mila</Text>}
+              ListEmptyComponent={<Text className="mt-6 text-center text-slate-500">Nothing found</Text>}
             />
           </View>
         </View>

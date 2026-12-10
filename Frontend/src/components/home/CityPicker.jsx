@@ -29,19 +29,19 @@ export default function CityPicker({ visible, current, onSelect, onClose }) {
       setLocating(true);
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        alert('Location permission chahiye, ya city list se chuno');
+        alert('Location permission is needed. You can also choose a city from the list.');
         return;
       }
       const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const [place] = await Location.reverseGeocodeAsync(coords);
       const city = place?.city || place?.subregion || place?.district;
       if (!city) {
-        alert('City pata nahi chal payi, list se chuno');
+        alert('Could not detect your city. Please choose from the list.');
         return;
       }
       onSelect(city);
     } catch (err) {
-      alert('Location nahi mil payi, list se chuno');
+      alert('Could not get your location. Please choose from the list.');
     } finally {
       setLocating(false);
     }
@@ -95,7 +95,7 @@ export default function CityPicker({ visible, current, onSelect, onClose }) {
                 {item === current && <MaterialCommunityIcons name="check" size={20} color="#0796D2" />}
               </Pressable>
             )}
-            ListEmptyComponent={<Text className="mt-6 text-center text-slate-500">Koi city nahi mili</Text>}
+            ListEmptyComponent={<Text className="mt-6 text-center text-slate-500">No city found</Text>}
           />
         </View>
       </View>

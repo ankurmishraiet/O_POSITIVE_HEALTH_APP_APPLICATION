@@ -17,8 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { showImage } from '../../config/api';
 import { request } from '../../utils/request';
 
-const TABS = ['All', 'Videos', 'Gallery', 'Blogs'];
-const PREVIEW = { videos: 10, gallery: 6, articles: 5 };
+const TABS = ['All', 'YouTube', 'Videos', 'Blogs'];
+const PREVIEW = { youtube: 10, uploads: 6, articles: 5 };
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
 
 const cardShadow = {
@@ -114,17 +114,34 @@ function ArticleCard({ item, onPress }) {
   );
 }
 
-function GalleryGrid({ photos, onOpen }) {
+// Videos/photos uploaded by the admin; videos show a play icon on the poster
+function MediaGrid({ items, onOpen }) {
   const { width } = useWindowDimensions();
   const size = (width - 16 * 2 - 8) / 2;
 
   return (
     <View className="flex-row flex-wrap justify-between px-4">
-      {photos.map((item, index) => (
-        <Pressable key={item._id} onPress={() => onOpen(index)} className="mb-2 overflow-hidden rounded-xl" style={{ width: size, height: size }}>
-          <Image source={{ uri: showImage(item.image) }} style={{ width: size, height: size }} resizeMode="cover" />
-        </Pressable>
-      ))}
+      {items.map((item) => {
+        const isVideo = item.mediaType === 'video';
+        const poster = isVideo ? item.thumbnail : item.image;
+        return (
+          <Pressable key={item._id} onPress={() => onOpen(item)} className="mb-3" style={{ width: size }}>
+            <View className="overflow-hidden rounded-xl bg-[#EEF0F6]" style={{ width: size, height: size * 0.75 }}>
+              {!!poster && <Image source={{ uri: showImage(poster) }} style={{ width: size, height: size * 0.75 }} resizeMode="cover" />}
+              {isVideo && (
+                <View className="absolute inset-0 items-center justify-center">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-black/50">
+                    <Ionicons name="play" size={24} color="#FFFFFF" />
+                  </View>
+                </View>
+              )}
+            </View>
+            {!!item.title && (
+              <Text className="mt-1 text-[13px] font-bold text-[#1B2A6B]" numberOfLines={2}>{item.title}</Text>
+            )}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -167,7 +184,7 @@ function NewsletterBox() {
   const subscribe = async () => {
     const value = email.trim();
     if (!EMAIL_REGEX.test(value)) {
-      setStatus({ type: 'error', text: 'Sahi email daalo, jaise name@gmail.com' });
+      setStatus({ type: 'error', text: 'Please enter a valid email, like name@gmail.com' });
       return;
     }
     try {
@@ -252,8 +269,17 @@ export default function Media() {
   const byCategory = (items) => (category === 'All' ? items : items.filter((item) => item.category?.trim() === category));
 
   const isAll = tab === 'All';
-  const videos = isAll ? data.videos.slice(0, PREVIEW.videos) : byCategory(data.videos);
-  const gallery = isAll ? data.gallery.slice(0, PREVIEW.gallery) : byCategory(data.gallery);
+  const videos = isAll ? data.videos.slice(0, PREVIEW.youtube) : byCategory(data.videos);
+  const uploads = isAll ? data.gallery.slice(0, PREVIEW.uploads) : byCategory(data.gallery);
+  const photos = uploads.filter((item) => item.mediaType !== 'video');
+
+  const openUpload = (item) => {
+    if (item.mediaType === 'video') {
+      router.push({ pathname: '/media-video', params: { url: item.image, title: item.title } });
+    } else {
+      setViewerIndex(photos.findIndex((photo) => photo._id === item._id));
+    }
+  };
   const articles = isAll ? data.articles.slice(0, PREVIEW.articles) : data.articles;
   const empty = (text) => <Text className="px-5 text-center text-[#666666]">{text}</Text>;
 
@@ -286,11 +312,11 @@ export default function Media() {
           contentContainerStyle={{ paddingBottom: 120 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         >
-          {(isAll || tab === 'Videos') && (
+          {(isAll || tab === 'YouTube') && (
             <>
-              <SectionHeader title="Videos" onViewAll={isAll ? () => changeTab('Videos') : null} />
-              {tab === 'Videos' && <CategoryFilter items={data.videos} value={category} onChange={setCategory} />}
-              {videos.length === 0 && empty('Abhi koi video nahi hai')}
+              <SectionHeader title="YouTube Videos" onViewAll={isAll ? () => changeTab('YouTube') : null} />
+              {tab === 'YouTube' && <CategoryFilter items={data.videos} value={category} onChange={setCategory} />}
+              {videos.length === 0 && empty('No YouTube videos yet')}
               {isAll ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8 }}>
                   {videos.map((item) => (
@@ -303,18 +329,18 @@ export default function Media() {
             </>
           )}
 
-          {(isAll || tab === 'Gallery') && (
+          {(isAll || tab === 'Videos') && (
             <>
-              <SectionHeader title="Gallery" onViewAll={isAll ? () => changeTab('Gallery') : null} />
-              {tab === 'Gallery' && <CategoryFilter items={data.gallery} value={category} onChange={setCategory} />}
-              {gallery.length === 0 ? empty('Abhi koi photo nahi hai') : <GalleryGrid photos={gallery} onOpen={setViewerIndex} />}
+              <SectionHeader title="Videos" onViewAll={isAll ? () => changeTab('Videos') : null} />
+              {tab === 'Videos' && <CategoryFilter items={data.gallery} value={category} onChange={setCategory} />}
+              {uploads.length === 0 ? empty('No videos yet') : <MediaGrid items={uploads} onOpen={openUpload} />}
             </>
           )}
 
           {(isAll || tab === 'Blogs') && (
             <>
               <SectionHeader title="Blogs" onViewAll={isAll ? () => changeTab('Blogs') : null} />
-              {articles.length === 0 && empty('Abhi koi blog nahi hai')}
+              {articles.length === 0 && empty('No blogs yet')}
               {articles.map((item) => (
                 <ArticleCard key={item._id} item={item} onPress={() => openArticle(item)} />
               ))}
@@ -325,7 +351,7 @@ export default function Media() {
         </ScrollView>
       )}
 
-      <PhotoViewer photos={gallery} index={viewerIndex} onClose={() => setViewerIndex(null)} />
+      <PhotoViewer photos={photos} index={viewerIndex} onClose={() => setViewerIndex(null)} />
     </View>
   );
 }

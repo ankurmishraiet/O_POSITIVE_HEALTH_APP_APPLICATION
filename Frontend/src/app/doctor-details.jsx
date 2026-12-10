@@ -51,7 +51,7 @@ export default function DoctorDetails() {
           alert(data.message);
         }
       } catch (err) {
-        alert('Server se connect nahi ho paya');
+        alert('Could not connect to the server. Please check your internet.');
       } finally {
         setLoading(false);
       }
@@ -62,7 +62,7 @@ export default function DoctorDetails() {
   // O Positive team ko WhatsApp
   const whatsappTeam = () => {
     const name = doctor ? doctor.name : 'doctor';
-    const text = 'Hello, mujhe ' + name + ' ke saath appointment ke baare me jaankari chahiye.';
+    const text = 'Hello, I would like to book an appointment with ' + name + '.';
     Linking.openURL('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text));
   };
 
@@ -84,7 +84,7 @@ export default function DoctorDetails() {
         <ActivityIndicator className="mt-10" color="#087BC1" />
       ) : !doctor ? (
         <View className="flex-1 items-center justify-center">
-          <Text className="text-base text-gray-500">Doctor nahi mila</Text>
+          <Text className="text-base text-gray-500">Doctor not found</Text>
         </View>
       ) : (
         <>

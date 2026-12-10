@@ -10,7 +10,7 @@ const getRecords = async (req, res) => {
     const { member } = req.query;
 
     if (!member) {
-      return res.status(400).json({ message: 'Member chuno' });
+      return res.status(400).json({ message: 'Please select a member' });
     }
 
     const records = await HealthRecord.find({ user: req.user._id, member }).sort({ createdAt: -1 });
@@ -25,23 +25,23 @@ const addRecord = async (req, res) => {
     const { member, type, title } = req.body;
 
     if (!req.file) {
-      return res.status(400).json({ message: 'File chuno' });
+      return res.status(400).json({ message: 'Please choose a file' });
     }
 
     if (!types.includes(type)) {
       fs.unlink(req.file.path, () => {});
-      return res.status(400).json({ message: 'Record ka type chuno' });
+      return res.status(400).json({ message: 'Please select the record type' });
     }
 
     if (!title || !title.trim()) {
       fs.unlink(req.file.path, () => {});
-      return res.status(400).json({ message: 'Title daalo' });
+      return res.status(400).json({ message: 'Please enter a title' });
     }
 
     const owner = await FamilyMember.findOne({ _id: member, user: req.user._id });
     if (!owner) {
       fs.unlink(req.file.path, () => {});
-      return res.status(404).json({ message: 'Member nahi mila' });
+      return res.status(404).json({ message: 'Member not found' });
     }
 
     const record = await HealthRecord.create({
@@ -67,7 +67,7 @@ const deleteRecord = async (req, res) => {
     });
 
     if (!record) {
-      return res.status(404).json({ message: 'Record nahi mila' });
+      return res.status(404).json({ message: 'Record not found' });
     }
 
     const filePath = path.join(__dirname, '..', '..', 'uploads', path.basename(record.fileUrl));

@@ -23,8 +23,8 @@ const getFeedbacks = async (req, res) => {
 const deleteFeedback = async (req, res) => {
   try {
     const item = await Feedback.findByIdAndDelete(req.params.id);
-    if (!item) return res.status(404).json({ message: 'Feedback nahi mila' });
-    res.json({ message: 'Feedback delete ho gaya' });
+    if (!item) return res.status(404).json({ message: 'Feedback not found' });
+    res.json({ message: 'Feedback deleted' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }

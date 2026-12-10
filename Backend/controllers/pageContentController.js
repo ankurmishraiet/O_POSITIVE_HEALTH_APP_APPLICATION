@@ -12,7 +12,7 @@ const withDefaults = (key, page) => {
 const getPage = async (req, res) => {
   try {
     const key = req.params.key.toLowerCase();
-    if (!DEFAULTS[key]) return res.status(404).json({ message: 'Page nahi mila' });
+    if (!DEFAULTS[key]) return res.status(404).json({ message: 'Page not found' });
 
     const page = await PageContent.findOne({ key }).lean();
     res.json(withDefaults(key, page));
@@ -24,7 +24,7 @@ const getPage = async (req, res) => {
 const updatePage = async (req, res) => {
   try {
     const key = req.params.key.toLowerCase();
-    if (!DEFAULTS[key]) return res.status(404).json({ message: 'Page nahi mila' });
+    if (!DEFAULTS[key]) return res.status(404).json({ message: 'Page not found' });
 
     const updates = {};
     ALLOWED_FIELDS.forEach((field) => {
@@ -32,13 +32,13 @@ const updatePage = async (req, res) => {
     });
 
     if (updates.sections !== undefined) {
-      if (!Array.isArray(updates.sections)) return res.status(400).json({ message: 'Sections galat hain' });
+      if (!Array.isArray(updates.sections)) return res.status(400).json({ message: 'Invalid sections' });
       updates.sections = updates.sections
         .map((item) => ({ heading: String(item.heading || '').trim(), body: String(item.body || '').trim() }))
         .filter((item) => item.heading || item.body);
     }
     if (updates.title !== undefined && !String(updates.title).trim()) {
-      return res.status(400).json({ message: 'Title daalo' });
+      return res.status(400).json({ message: 'Please enter a title' });
     }
 
     const page = await PageContent.findOneAndUpdate(

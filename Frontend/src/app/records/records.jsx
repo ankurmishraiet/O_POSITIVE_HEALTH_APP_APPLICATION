@@ -23,7 +23,7 @@ export default function Records() {
           alert(data.message);
         }
       } catch (err) {
-        alert('Server se connect nahi ho paya');
+        alert('Could not connect to the server. Please check your internet.');
       } finally {
         setLoading(false);
       }

@@ -15,7 +15,7 @@ export default function ArticleDetails() {
         const data = await res.json();
         if (res.ok) setArticle(data);
       } catch (err) {
-        console.log('Article load nahi hua');
+        console.log('Could not load the article');
       }
     };
     loadArticle();

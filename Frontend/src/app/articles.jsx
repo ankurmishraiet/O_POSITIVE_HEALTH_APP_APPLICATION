@@ -22,7 +22,7 @@ export default function AllArticles() {
         const data = await res.json();
         if (Array.isArray(data)) setArticles(data);
       } catch (err) {
-        console.log('Articles load nahi hue');
+        console.log('Could not load articles');
       }
     };
     loadArticles();

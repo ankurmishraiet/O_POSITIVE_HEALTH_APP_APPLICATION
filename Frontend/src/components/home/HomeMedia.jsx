@@ -44,7 +44,7 @@ export default function HomeMedia() {
         const articleData = await articleRes.json();
         if (Array.isArray(articleData)) setArticles(articleData.slice(0, HOME_LIMIT));
       } catch (err) {
-        console.log('Videos aur articles load nahi hue');
+        console.log('Could not load videos and articles');
       }
     };
     loadData();

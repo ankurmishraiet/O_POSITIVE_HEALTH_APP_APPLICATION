@@ -80,7 +80,7 @@ const cleanHistory = (history) =>
 const chat = async (req, res) => {
   try {
     const message = String(req.body.message || '').trim();
-    if (!message) return res.status(400).json({ message: 'Sawal likhna zaruri hai' });
+    if (!message) return res.status(400).json({ message: 'Please type your question' });
 
     const context = await buildContext(message);
     const systemText = SYSTEM_PROMPT + '\n\nO POSITIVE HEALTH DATA:\n' + (context || 'No matching records.');
@@ -101,11 +101,11 @@ const chat = async (req, res) => {
     const data = await response.json();
     if (!response.ok) {
       console.log('Gemini error:', JSON.stringify(data));
-      return res.status(502).json({ message: 'AI abhi jawab nahi de paa raha' });
+      return res.status(502).json({ message: 'The assistant is unavailable right now. Please try again.' });
     }
 
     const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!reply) return res.status(502).json({ message: 'AI se koi jawab nahi mila' });
+    if (!reply) return res.status(502).json({ message: 'No reply from the assistant. Please try again.' });
 
     res.json({ reply });
   } catch (err) {

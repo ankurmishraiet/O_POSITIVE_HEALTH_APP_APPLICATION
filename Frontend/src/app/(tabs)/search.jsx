@@ -163,13 +163,13 @@ export default function Search() {
 
       <ScrollView className="mt-3 px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120 }}>
         {text.length < 2 && (
-          <Text className="mt-10 text-center text-slate-500">Kam se kam 2 akshar likho</Text>
+          <Text className="mt-10 text-center text-slate-500">Type at least 2 characters</Text>
         )}
 
         {!!error && <Text className="mt-10 text-center text-[#D93025]">{error}</Text>}
 
         {text.length >= 2 && !loading && !error && !hasResults && (
-          <Text className="mt-10 text-center text-slate-500">"{text}" ke liye kuch nahi mila</Text>
+          <Text className="mt-10 text-center text-slate-500">No results for "{text}"</Text>
         )}
 
         {SECTIONS.map((section) =>

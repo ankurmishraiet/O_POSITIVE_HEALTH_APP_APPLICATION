@@ -37,7 +37,7 @@ export default function Faqs() {
 
           <Accordion key={query} items={results} />
           {results.length === 0 && (
-            <Text className="mx-5 mt-8 text-center text-gray-500">"{query.trim()}" se juda koi sawal nahi mila</Text>
+            <Text className="mx-5 mt-8 text-center text-gray-500">No questions found for "{query.trim()}"</Text>
           )}
         </>
       )}

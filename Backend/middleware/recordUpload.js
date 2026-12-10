@@ -22,7 +22,7 @@ const fileFilter = (req, file, cb) => {
   if (allowed.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Sirf photo ya PDF upload kar sakte ho'));
+    cb(new Error('Only photos or PDF files can be uploaded'));
   }
 };
 

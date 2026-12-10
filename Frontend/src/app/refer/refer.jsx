@@ -11,7 +11,7 @@ export default function Refer() {
     try {
       await Share.share({ message });
     } catch (err) {
-      alert('Share nahi ho paya');
+      alert('Could not share. Please try again.');
     }
   };
 

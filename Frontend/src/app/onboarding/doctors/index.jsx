@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import OnboardingArrows from "../../../components/onboarding/OnboardingArrows";
 
 export default function Doctors() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function Doctors() {
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       <View className="flex-1 overflow-hidden bg-white">
+        <OnboardingArrows next="/onboarding/surgery" />
 
         {/* Background Vectors */}
 

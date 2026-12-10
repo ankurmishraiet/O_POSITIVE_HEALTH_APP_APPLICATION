@@ -10,7 +10,7 @@ const images = {
   logo: require('../../../assets/images/logo-spaced.png'),
 };
 
-export default function AuthLayout({ illustration, title, subtitle, onBack, children }) {
+export default function AuthLayout({ illustration, title, subtitle, onBack, onNext, nextDisabled, children }) {
   const { width, height } = useWindowDimensions();
   const s = Math.min(width / 393, height / 852);
 
@@ -30,6 +30,18 @@ export default function AuthLayout({ illustration, title, subtitle, onBack, chil
           style={{ top: 44 * s, elevation: 3 }}
         >
           <Ionicons name="arrow-back" size={22} color="#0F2A6B" />
+        </Pressable>
+      )}
+
+      {onNext && (
+        <Pressable
+          onPress={onNext}
+          disabled={nextDisabled}
+          hitSlop={12}
+          className={`absolute right-5 z-10 h-10 w-10 items-center justify-center rounded-full bg-[#1B4FD8] ${nextDisabled ? 'opacity-40' : ''}`}
+          style={{ top: 44 * s, elevation: 3 }}
+        >
+          <Ionicons name="arrow-forward" size={22} color="#FFFFFF" />
         </Pressable>
       )}
 

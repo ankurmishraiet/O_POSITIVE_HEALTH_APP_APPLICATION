@@ -8,7 +8,7 @@ import { request } from '../../utils/request';
 
 const TYPES = ['Patient', 'Doctor', 'Clinic/Hospital'];
 
-const openLink = (url) => Linking.openURL(url).catch(() => alert('Ye app is phone par nahi khul paayi'));
+const openLink = (url) => Linking.openURL(url).catch(() => alert('Could not open this on your phone'));
 
 function InfoRow({ icon, label, value, onPress }) {
   if (!value) return null;
@@ -47,8 +47,8 @@ export default function Contact() {
   }, [myCity]);
 
   const submit = async () => {
-    if (!name.trim()) return alert('Naam daalo');
-    if (!/^[6-9]\d{9}$/.test(mobile)) return alert('Sahi 10 digit mobile number daalo');
+    if (!name.trim()) return alert('Please enter a name');
+    if (!/^[6-9]\d{9}$/.test(mobile)) return alert('Please enter a valid 10-digit mobile number');
 
     try {
       setSending(true);

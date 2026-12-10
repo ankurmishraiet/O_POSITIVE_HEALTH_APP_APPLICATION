@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import OnboardingArrows from "../../../components/onboarding/OnboardingArrows";
 
 export default function Insurance() {
   const router = useRouter();
@@ -24,6 +25,7 @@ export default function Insurance() {
       />
 
       <View className="flex-1 overflow-hidden bg-white">
+        <OnboardingArrows next="/auth/login/login" />
 
         {/* Decorative Background Vectors */}
 

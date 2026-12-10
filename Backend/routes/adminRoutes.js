@@ -8,6 +8,7 @@ const Hospital = require('../models/hospitalModel');
 const Video = require('../models/videoModel');
 const Article = require('../models/articleModel');
 const upload = require('../middleware/upload');
+const { videoUpload, MAX_VIDEO_MB } = require('../middleware/videoUpload');
 const { uploadImage } = require('../config/cloudinary');
 const { getFeedbacks, deleteFeedback } = require('../controllers/admin/feedbackAdminController');
 const { getPage, updatePage } = require('../controllers/pageContentController');
@@ -55,7 +56,7 @@ router.post('/upload', protect, (req, res) => {
       return res.status(400).json({ message: err.message });
     }
     if (!req.file) {
-      return res.status(400).json({ message: 'Image chuno' });
+      return res.status(400).json({ message: 'Please choose an image' });
     }
     try {
       // Cloudinary par bhejo aur online link wapas do
@@ -63,7 +64,28 @@ router.post('/upload', protect, (req, res) => {
       res.json({ url });
     } catch (e) {
       console.log('Cloudinary upload error:', e.message);
-      res.status(500).json({ message: 'Image upload nahi ho payi' });
+      res.status(500).json({ message: 'Image upload failed' });
+    }
+  });
+});
+
+// Cloudinary makes a poster image from any video when the extension is changed to .jpg
+const videoThumbnail = (url) => url.replace('/upload/', '/upload/so_1/').replace(/\.[a-z0-9]+$/i, '.jpg');
+
+router.post('/upload-video', protect, (req, res) => {
+  videoUpload.single('video')(req, res, async (err) => {
+    if (err) {
+      const message = err.code === 'LIMIT_FILE_SIZE' ? `Video must be smaller than ${MAX_VIDEO_MB} MB` : err.message;
+      return res.status(400).json({ message });
+    }
+    if (!req.file) return res.status(400).json({ message: 'Please choose a video' });
+
+    try {
+      const url = await uploadImage(req.file.buffer);
+      res.json({ url, thumbnail: videoThumbnail(url) });
+    } catch (e) {
+      console.log('Cloudinary video upload error:', e.message);
+      res.status(500).json({ message: 'Video upload failed' });
     }
   });
 });

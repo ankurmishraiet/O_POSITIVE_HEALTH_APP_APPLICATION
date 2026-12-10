@@ -7,7 +7,7 @@ const fileFilter = (req, file, cb) => {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Sirf image file allowed hai'));
+    cb(new Error('Only image files are allowed'));
   }
 };
 

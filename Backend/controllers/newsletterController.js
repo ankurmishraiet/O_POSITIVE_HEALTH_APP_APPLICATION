@@ -9,11 +9,11 @@ const subscribe = async (req, res) => {
     if (error) return res.status(400).json({ message: error });
 
     if (await Subscriber.exists({ email })) {
-      return res.status(409).json({ message: 'Aap pehle se subscribed hain' });
+      return res.status(409).json({ message: 'You are already subscribed' });
     }
 
     await Subscriber.create({ email });
-    res.status(201).json({ message: 'Subscribe ho gaya' });
+    res.status(201).json({ message: 'Subscribed successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
@@ -30,7 +30,7 @@ const getSubscribers = async (req, res) => {
 const removeSubscriber = async (req, res) => {
   try {
     const item = await Subscriber.findByIdAndDelete(req.params.id);
-    if (!item) return res.status(404).json({ message: 'Subscriber nahi mila' });
+    if (!item) return res.status(404).json({ message: 'Subscriber not found' });
     res.json({ message: 'Subscriber hata diya' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });

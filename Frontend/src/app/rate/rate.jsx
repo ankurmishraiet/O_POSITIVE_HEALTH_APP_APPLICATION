@@ -13,7 +13,7 @@ export default function Rate() {
 
   const submit = async () => {
     if (rating === 0) {
-      alert('Pehle rating chuno');
+      alert('Please select a rating');
       return;
     }
     try {
@@ -34,7 +34,7 @@ export default function Rate() {
       }
       setDone(true);
     } catch (err) {
-      alert('Server se connect nahi ho paya');
+      alert('Could not connect to the server. Please check your internet.');
     } finally {
       setSaving(false);
     }

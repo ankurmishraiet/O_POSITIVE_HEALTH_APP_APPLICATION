@@ -57,7 +57,7 @@ export default function HospitalDetailsScreen({ hospital }) {
 
   // O Positive team ko WhatsApp
   const whatsappTeam = () => {
-    const text = "Hello, mujhe " + hospital.name + " ke baare me jaankari chahiye.";
+    const text = "Hello, I would like to know more about " + hospital.name + ".";
     Linking.openURL(
       "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text)
     );
@@ -238,7 +238,7 @@ export default function HospitalDetailsScreen({ hospital }) {
                 About this hospital
               </Text>
               <Text className="mt-2 text-[14px] leading-[22px] text-[#44546A]">
-                {hospital.about || "Is hospital ki zyada jaankari jaldi add hogi."}
+                {hospital.about || "More details about this hospital will be added soon."}
               </Text>
             </View>
 

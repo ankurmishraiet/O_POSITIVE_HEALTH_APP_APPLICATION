@@ -13,7 +13,7 @@ const addTask = async (req, res) => {
   try {
     const { title, category } = req.body;
     if (!title || !title.trim()) {
-      return res.status(400).json({ message: 'Task ka title likho' });
+      return res.status(400).json({ message: 'Please enter a task title' });
     }
     const task = await Task.create({ title, category });
     res.status(201).json(task);
@@ -26,7 +26,7 @@ const toggleTask = async (req, res) => {
   try {
     const task = await Task.findById(req.params.id);
     if (!task) {
-      return res.status(404).json({ message: 'Task nahi mila' });
+      return res.status(404).json({ message: 'Task not found' });
     }
     task.done = !task.done;
     await task.save();
@@ -40,9 +40,9 @@ const deleteTask = async (req, res) => {
   try {
     const task = await Task.findByIdAndDelete(req.params.id);
     if (!task) {
-      return res.status(404).json({ message: 'Task nahi mila' });
+      return res.status(404).json({ message: 'Task not found' });
     }
-    res.json({ message: 'Task delete ho gaya' });
+    res.json({ message: 'Task deleted' });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }

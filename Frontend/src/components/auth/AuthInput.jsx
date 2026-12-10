@@ -103,34 +103,5 @@ export function OtpFields({ sentTo, otp, setOtp, seconds, onResend, onChangeNumb
 }
 
 export const isValidMobile = (value) => /^[6-9]\d{9}$/.test(value);
-export function ChannelPicker({ value, onChange }) {
-  const options = [
-    { key: 'sms', label: 'SMS on mobile', icon: 'chatbox-ellipses-outline' },
-    { key: 'email', label: 'Email', icon: 'mail-outline' },
-  ];
-  return (
-    <View className="mt-4 w-full">
-      <Text className="mb-2 text-sm font-semibold text-[#0F2A6B]">Send verification OTP on</Text>
-      <View className="flex-row">
-        {options.map((option) => {
-          const active = value === option.key;
-          return (
-            <Pressable
-              key={option.key}
-              onPress={() => onChange(option.key)}
-              className={`mr-2 flex-1 flex-row items-center justify-center rounded-xl border py-3 ${
-                active ? 'border-[#1B4FD8] bg-[#EAF0FF]' : 'border-[#D5DBE8] bg-white'
-              }`}
-            >
-              <Ionicons name={option.icon} size={18} color={active ? '#1B4FD8' : '#6B7280'} />
-              <Text className={`ml-2 text-sm font-semibold ${active ? 'text-[#1B4FD8]' : 'text-gray-600'}`}>{option.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
 export const isStrongPassword = (value) => value.length >= 8 && /[A-Za-z]/.test(value) && /[0-9]/.test(value);
 export const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(value.trim());

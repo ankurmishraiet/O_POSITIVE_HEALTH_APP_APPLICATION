@@ -22,6 +22,7 @@ export default function Login() {
   const [step, setStep] = useState('number');
   const [otpId, setOtpId] = useState('');
   const [otp, setOtp] = useState('');
+  const [sentInfo, setSentInfo] = useState({ via: 'sms', sentTo: '' });
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [agreed, setAgreed] = useState(true);
@@ -50,6 +51,7 @@ export default function Login() {
         body: { identifier: otpId.trim(), purpose: 'login' },
       });
       setOtp('');
+      setSentInfo({ via: data.via, sentTo: data.sentTo });
       setStep('otp');
       start(data.resendAfter);
     });
@@ -89,12 +91,22 @@ export default function Login() {
 
   const showBack = step === 'otp' || mode === 'password' || router.canGoBack();
 
+  // Same action as the big button, so the top arrow also moves to the next step
+  const next =
+    mode === 'password'
+      ? { onPress: passwordLogin, disabled: !agreed || !identifier.trim() || !password }
+      : step === 'number'
+        ? { onPress: sendOtp, disabled: !agreed || !canSendOtp }
+        : { onPress: verifyOtp, disabled: otp.length !== 6 };
+
   return (
     <AuthLayout
       illustration={require('../../../../assets/images/auth-doctor.png')}
       title={step === 'otp' ? 'Verify OTP' : 'Welcome Back'}
-      subtitle={step === 'otp' ? `Enter the code we sent on ${isPhone ? 'SMS' : 'email'}` : 'Login to your account'}
+      subtitle={step === 'otp' ? `Enter the code we sent on ${sentInfo.via === 'sms' ? 'SMS' : 'email'}` : 'Login to your account'}
       onBack={showBack ? goBack : undefined}
+      onNext={next.onPress}
+      nextDisabled={next.disabled || loading}
     >
       {mode === 'otp' && step === 'number' && (
         <>
@@ -115,7 +127,7 @@ export default function Login() {
       {mode === 'otp' && step === 'otp' && (
         <>
           <OtpFields
-            sentTo={isPhone ? `+91 ${otpValue}` : otpValue}
+            sentTo={sentInfo.sentTo}
             otp={otp}
             setOtp={setOtp}
             seconds={seconds}

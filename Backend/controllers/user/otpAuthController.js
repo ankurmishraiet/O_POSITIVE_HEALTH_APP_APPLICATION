@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../../models/user/userModel');
 const Otp = require('../../models/user/otpModel');
 const sendSms = require('../../utils/sendSms');
+const { isSmsConfigured } = sendSms;
 const sendEmail = require('../../utils/sendEmail');
 const validateEmail = require('../../utils/validateEmail');
 const { normalizePhone } = require('../../utils/phone');
@@ -25,13 +26,13 @@ const resolveTarget = (body) => {
     if (phone) return { target: phone, channel: 'sms', query: { phone } };
     const email = value.toLowerCase();
     if (EMAIL_FORMAT.test(email)) return { target: email, channel: 'email', query: { email } };
-    return { error: 'Sahi mobile number ya email daalo' };
+    return { error: 'Please enter a valid mobile number or email' };
   }
 
   if (body.purpose === 'signup') {
     const phone = normalizePhone(body.phone);
     const email = String(body.email || '').trim().toLowerCase();
-    if (!phone) return { error: 'Sahi 10 digit mobile number daalo' };
+    if (!phone) return { error: 'Please enter a valid 10-digit mobile number' };
     return body.channel === 'email'
       ? { target: email, channel: 'email', phone, email }
       : { target: phone, channel: 'sms', phone, email };
@@ -41,23 +42,35 @@ const resolveTarget = (body) => {
 };
 
 const checkSignupDetails = async ({ name, password }, phone, email) => {
-  if (!name || !name.trim()) return 'Naam daalo';
+  if (!name || !name.trim()) return 'Please enter a name';
   if (!isStrongPassword(password)) return PASSWORD_RULE_MESSAGE;
 
   const emailError = await validateEmail(email);
   if (emailError) return emailError;
 
   const [emailUser, phoneUser] = await Promise.all([User.exists({ email }), User.exists({ phone })]);
-  if (emailUser) return 'Is email se account pehle se hai';
-  if (phoneUser) return 'Is number se account pehle se hai, login karo';
+  if (emailUser) return 'An account with this email already exists';
+  if (phoneUser) return 'An account with this number already exists. Please log in.';
   return null;
 };
 
-const deliverOtp = (channel, target, code) => {
+const maskEmail = (email) => {
+  const [name, domain] = email.split('@');
+  return `${name.slice(0, 2)}${'*'.repeat(Math.max(name.length - 2, 3))}@${domain}`;
+};
+
+// Until an SMS service is set up, a mobile-number OTP goes to the email linked with that number
+const deliverOtp = async ({ channel, target, email }, code) => {
   const text = `${code} is your O Positive Health OTP. Valid for ${OTP_TTL_MINUTES} minutes.`;
-  return channel === 'sms'
-    ? sendSms(target, text)
-    : sendEmail(target, 'O Positive Health - Your OTP', text);
+
+  if (channel === 'sms' && isSmsConfigured()) {
+    await sendSms(target, text);
+    return { via: 'sms', sentTo: target };
+  }
+
+  const to = channel === 'email' ? target : email;
+  await sendEmail(to, 'O Positive Health - Your OTP', text);
+  return { via: 'email', sentTo: maskEmail(to) };
 };
 
 const sendOtp = async (req, res) => {
@@ -68,8 +81,17 @@ const sendOtp = async (req, res) => {
 
     const { target, channel } = resolved;
 
-    if (purpose === 'login' && !(await User.exists(resolved.query))) {
-      return res.status(404).json({ message: 'Is number/email se koi account nahi hai, pehle sign up karo' });
+    let email = resolved.email;
+    if (purpose === 'login') {
+      const user = await User.findOne(resolved.query).select('email');
+      if (!user) {
+        const message =
+          resolved.channel === 'sms'
+            ? 'No account is linked to this number. New here? Please sign up. Existing user? Log in with your email and add your mobile number in Account.'
+            : 'No account found with this email. Please sign up first.';
+        return res.status(404).json({ message });
+      }
+      email = user.email;
     }
 
     if (purpose === 'signup') {
@@ -79,7 +101,7 @@ const sendOtp = async (req, res) => {
 
     const last = await Otp.findOne({ target, purpose }).sort({ createdAt: -1 });
     if (last && Date.now() - last.createdAt.getTime() < RESEND_SECONDS * 1000) {
-      return res.status(429).json({ message: `${RESEND_SECONDS} second baad dobara try karo` });
+      return res.status(429).json({ message: `Please wait ${RESEND_SECONDS} seconds before trying again` });
     }
 
     const code = String(crypto.randomInt(100000, 1000000));
@@ -92,16 +114,17 @@ const sendOtp = async (req, res) => {
       expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000),
     });
 
-    await deliverOtp(channel, target, code);
+    const { via, sentTo } = await deliverOtp({ channel, target, email }, code);
 
     res.json({
-      message: channel === 'sms' ? 'OTP SMS par bhej diya' : 'OTP email par bhej diya',
-      channel,
+      message: via === 'sms' ? 'OTP sent by SMS' : `OTP sent to your email ${sentTo}`,
+      via,
+      sentTo,
       resendAfter: RESEND_SECONDS,
     });
   } catch (err) {
     console.log('SEND OTP ERROR:', err.message);
-    res.status(500).json({ message: 'OTP nahi bhej paaye, thodi der baad try karo' });
+    res.status(500).json({ message: 'Could not send the OTP. Please try again later.' });
   }
 };
 
@@ -110,29 +133,29 @@ const verifyOtp = async (req, res) => {
     const { purpose, otp, name, password } = req.body;
     const resolved = resolveTarget(req.body);
     if (resolved.error) return res.status(400).json({ message: resolved.error });
-    if (!otp) return res.status(400).json({ message: 'OTP daalo' });
+    if (!otp) return res.status(400).json({ message: 'Please enter the OTP' });
 
     const { target, channel } = resolved;
 
     const record = await Otp.findOne({ target, purpose }).sort({ createdAt: -1 });
     if (!record || record.expiresAt < new Date()) {
-      return res.status(400).json({ message: 'OTP expire ho gaya, naya OTP mangao' });
+      return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
     }
     if (record.attempts >= MAX_ATTEMPTS) {
       await record.deleteOne();
-      return res.status(429).json({ message: 'Bahut baar galat OTP, naya OTP mangao' });
+      return res.status(429).json({ message: 'Too many wrong attempts. Please request a new OTP.' });
     }
 
     if (!(await bcrypt.compare(String(otp), record.codeHash))) {
       record.attempts += 1;
       await record.save();
-      return res.status(400).json({ message: 'OTP galat hai' });
+      return res.status(400).json({ message: 'Incorrect OTP' });
     }
 
     let user;
     if (purpose === 'login') {
       user = await User.findOne(resolved.query);
-      if (!user) return res.status(404).json({ message: 'Account nahi mila' });
+      if (!user) return res.status(404).json({ message: 'Account not found' });
     } else {
       const error = await checkSignupDetails(req.body, resolved.phone, resolved.email);
       if (error) return res.status(400).json({ message: error });

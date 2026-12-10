@@ -66,7 +66,7 @@ export default function HomeHospitals() {
         const doctorData = await doctorRes.json();
         if (Array.isArray(doctorData)) setDoctors(doctorData.slice(0, HOME_LIMIT));
       } catch (err) {
-        console.log('Data load nahi hua');
+        console.log('Could not load data');
       }
     };
     loadData();

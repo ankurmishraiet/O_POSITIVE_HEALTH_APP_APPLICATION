@@ -12,7 +12,7 @@ const makeController = (Model, label) => {
     try {
       const item = await Model.findById(req.params.id);
       if (!item) {
-        return res.status(404).json({ message: label + ' nahi mila' });
+        return res.status(404).json({ message: label + ' not found' });
       }
       res.json(item);
     } catch (err) {
@@ -26,7 +26,7 @@ const makeController = (Model, label) => {
       res.status(201).json(item);
     } catch (err) {
       if (err.name === 'ValidationError') {
-        return res.status(400).json({ message: 'Zaruri fields bharo' });
+        return res.status(400).json({ message: 'Please fill all required fields' });
       }
       res.status(500).json({ message: 'Server error' });
     }
@@ -39,12 +39,12 @@ const makeController = (Model, label) => {
         runValidators: true,
       });
       if (!item) {
-        return res.status(404).json({ message: label + ' nahi mila' });
+        return res.status(404).json({ message: label + ' not found' });
       }
       res.json(item);
     } catch (err) {
       if (err.name === 'ValidationError') {
-        return res.status(400).json({ message: 'Zaruri fields bharo' });
+        return res.status(400).json({ message: 'Please fill all required fields' });
       }
       res.status(500).json({ message: 'Server error' });
     }
@@ -54,9 +54,9 @@ const makeController = (Model, label) => {
     try {
       const item = await Model.findByIdAndDelete(req.params.id);
       if (!item) {
-        return res.status(404).json({ message: label + ' nahi mila' });
+        return res.status(404).json({ message: label + ' not found' });
       }
-      res.json({ message: label + ' delete ho gaya' });
+      res.json({ message: label + ' deleted' });
     } catch (err) {
       res.status(500).json({ message: 'Server error' });
     }

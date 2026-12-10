@@ -32,7 +32,7 @@ export default function HospitalsScreen() {
         const data = await res.json();
         if (Array.isArray(data)) setHospitals(data);
       } catch (err) {
-        console.log("Hospitals load nahi hue");
+        console.log("Could not load hospitals");
       }
     };
     loadHospitals();

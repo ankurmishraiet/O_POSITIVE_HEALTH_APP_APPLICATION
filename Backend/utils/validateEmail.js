@@ -18,17 +18,17 @@ const lookupMx = (domain) =>
 const validateEmail = async (value) => {
   const email = String(value || '').trim().toLowerCase();
 
-  if (!EMAIL_REGEX.test(email)) return 'Sahi email daalo, jaise name@gmail.com';
+  if (!EMAIL_REGEX.test(email)) return 'Please enter a valid email, like name@gmail.com';
 
   const domain = email.split('@')[1];
-  if (DISPOSABLE_DOMAINS.has(domain)) return 'Temporary email allowed nahi hai';
+  if (DISPOSABLE_DOMAINS.has(domain)) return 'Temporary email addresses are not allowed';
 
   try {
     const records = await lookupMx(domain);
-    if (!records || records.length === 0) return 'Is email domain par mail nahi aa sakti';
+    if (!records || records.length === 0) return 'This email domain cannot receive mail';
   } catch (err) {
     if (['ENOTFOUND', 'ENODATA'].includes(err.code)) {
-      return 'Ye email domain maujood nahi hai';
+      return 'This email domain does not exist';
     }
   }
 

@@ -44,7 +44,7 @@ export default function HospitalDetails() {
 
         setHospital({ ...data, doctors });
       } catch (err) {
-        alert("Server se connect nahi ho paya");
+        alert("Could not connect to the server. Please check your internet.");
       }
     };
     loadHospital();

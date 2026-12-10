@@ -9,6 +9,7 @@ const genders = [
   { label: 'Female', value: 'F' },
   { label: 'Other', value: 'O' },
 ];
+const genderLabel = Object.fromEntries(genders.map((g) => [g.value, g.label]));
 const emptyForm = { name: '', relation: '', dob: '', mobile: '', gender: '' };
 
 const pad = (value) => String(value).padStart(2, '0');
@@ -102,11 +103,11 @@ export default function Family() {
   };
 
   const validate = () => {
-    if (!form.name.trim()) return 'Naam daalo';
-    if (!form.relation) return 'Relation chuno';
-    if (!toIsoDate(form.dob)) return 'Sahi date of birth daalo (DD/MM/YYYY)';
-    if (form.mobile && !/^[6-9]\d{9}$/.test(form.mobile)) return 'Sahi 10 digit mobile number daalo';
-    if (!form.gender) return 'Gender chuno';
+    if (!form.name.trim()) return 'Please enter a name';
+    if (!form.relation) return 'Please select a relation';
+    if (!toIsoDate(form.dob)) return 'Please enter a valid date of birth (DD/MM/YYYY)';
+    if (form.mobile && !/^[6-9]\d{9}$/.test(form.mobile)) return 'Please enter a valid 10-digit mobile number';
+    if (!form.gender) return 'Please select gender';
     return null;
   };
 
@@ -134,7 +135,7 @@ export default function Family() {
   };
 
   const removeMember = (member) => {
-    Alert.alert('Remove member', `${member.name} ko hatana hai?`, [
+    Alert.alert('Remove member', `Remove ${member.name} from your family?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',
@@ -167,7 +168,7 @@ export default function Family() {
           <Text className="mt-6 text-2xl font-bold text-[#111111]">Members ({members.length})</Text>
 
           {members.length === 0 && (
-            <Text className="mt-10 text-center text-base text-gray-500">Abhi koi member nahi hai. Neeche se add karo.</Text>
+            <Text className="mt-10 text-center text-base text-gray-500">No members yet. Add one below.</Text>
           )}
 
           {members.map((item) => (
@@ -184,7 +185,7 @@ export default function Family() {
               <View className="ml-4 flex-1">
                 <Text className="text-lg font-bold text-[#111111]">{item.name}</Text>
                 <Text className="mt-1 text-sm text-gray-500">
-                  {item.dob ? `DOB: ${toDisplayDate(item.dob)}  ·  ` : ''}Age: {item.age ?? '-'}  ·  {item.gender}
+                  {item.dob ? `DOB: ${toDisplayDate(item.dob)}  ·  ` : ''}Age: {item.age ?? '-'}  ·  {genderLabel[item.gender] || item.gender}
                 </Text>
                 {!!item.mobile && <Text className="mt-1 text-sm text-gray-500">Mobile: +91 {item.mobile}</Text>}
               </View>

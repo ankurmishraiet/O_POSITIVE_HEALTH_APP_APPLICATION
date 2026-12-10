@@ -6,7 +6,7 @@ import usePage from '../../hooks/use-page';
 
 const digits = (value) => String(value || '').replace(/\D/g, '');
 
-const openLink = (url) => Linking.openURL(url).catch(() => alert('Ye app is phone par nahi khul paayi'));
+const openLink = (url) => Linking.openURL(url).catch(() => alert('Could not open this on your phone'));
 
 export default function About() {
   const router = useRouter();
