@@ -1,31 +1,27 @@
 const User = require('../../models/user/userModel');
 
 const getProfile = async (req, res) => {
-  res.json({
-    id: req.user._id,
-    name: req.user.name,
-    email: req.user.email,
-  });
+  res.json(req.user.toPublic());
 };
 
-// Sirf naam badal sakte hain, email login ID hai isliye nahi
+// Email login ID hai isliye nahi badalta; naam aur city badal sakte hain
 const updateProfile = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, city } = req.body;
+    const updates = {};
 
-    if (!name || !name.trim()) {
-      return res.status(400).json({ message: 'Naam daalna zaruri hai' });
+    if (name !== undefined) {
+      if (!name.trim()) return res.status(400).json({ message: 'Naam daalna zaruri hai' });
+      updates.name = name.trim();
+    }
+    if (city !== undefined) updates.city = String(city).trim();
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: 'Kuch update karne ke liye bhejo' });
     }
 
-    const user = await User.findByIdAndUpdate(
-      req.user._id,
-      { name: name.trim() },
-      { new: true }
-    );
-
-    res.json({
-      user: { id: user._id, name: user.name, email: user.email },
-    });
+    const user = await User.findByIdAndUpdate(req.user._id, updates, { returnDocument: 'after' });
+    res.json({ user: user.toPublic() });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }

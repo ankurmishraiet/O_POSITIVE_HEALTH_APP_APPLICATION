@@ -2,17 +2,13 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../../models/user/userModel');
 const sendEmail = require('../../utils/sendEmail');
+const validateEmail = require('../../utils/validateEmail');
+const { normalizePhone } = require('../../utils/phone');
+const { isStrongPassword, PASSWORD_RULE_MESSAGE } = require('../../utils/password');
 
 // Token banane ka chhota helper
 const makeToken = (user) =>
   jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
-
-// Password kam se kam 8 akshar ka ho, usme letter aur number dono hon
-const isStrongPassword = (password) =>
-  password.length >= 8 && /[A-Za-z]/.test(password) && /[0-9]/.test(password);
-
-const PASSWORD_RULE_MESSAGE =
-  'Password kam se kam 8 akshar ka ho, usme letter aur number dono hon';
 
 // ---------- SIGN UP ----------
 const register = async (req, res) => {
@@ -26,6 +22,11 @@ const register = async (req, res) => {
       return res.status(400).json({ message: PASSWORD_RULE_MESSAGE });
     }
 
+    const emailError = await validateEmail(email);
+    if (emailError) {
+      return res.status(400).json({ message: emailError });
+    }
+
     const exists = await User.findOne({ email: email.toLowerCase().trim() });
     if (exists) {
       return res.status(400).json({ message: 'Is email se account pehle se hai' });
@@ -36,36 +37,32 @@ const register = async (req, res) => {
 
     res.status(201).json({
       token: makeToken(user),
-      user: { id: user._id, name: user.name, email: user.email },
+      user: user.toPublic(),
     });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }
 };
 
-// ---------- LOGIN ----------
+// ---------- LOGIN: mobile number ya email + password ----------
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const identifier = String(req.body.identifier || req.body.email || '').trim();
 
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Email aur password daalo' });
+    if (!identifier || !password) {
+      return res.status(400).json({ message: 'Mobile number/email aur password daalo' });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
-    if (!user || !user.password) {
-      return res.status(400).json({ message: 'Email ya password galat hai' });
+    const phone = normalizePhone(identifier);
+    const query = phone ? { phone } : { email: identifier.toLowerCase() };
+
+    const user = await User.findOne(query);
+    if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
+      return res.status(400).json({ message: 'Mobile/email ya password galat hai' });
     }
 
-    const match = await bcrypt.compare(password, user.password);
-    if (!match) {
-      return res.status(400).json({ message: 'Email ya password galat hai' });
-    }
-
-    res.json({
-      token: makeToken(user),
-      user: { id: user._id, name: user.name, email: user.email },
-    });
+    res.json({ token: makeToken(user), user: user.toPublic() });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
   }

@@ -25,16 +25,17 @@ export default function Chatbot() {
     ]);
   };
 
-  
-      const sendMessage = async (msg) => {
+  const sendMessage = async (msg) => {
     const clean = msg.trim();
     if (!clean) return;
+    // Pichli baatein bhi bhejte hain taaki follow-up sawal ka sahi jawab mile
+    const history = messages.slice(1).map(({ from, text: value }) => ({ from, text: value }));
     addMessage('user', clean);
     try {
       const res = await fetch(BASE_URL + '/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: clean }),
+        body: JSON.stringify({ message: clean, history }),
       });
       const data = await res.json();
       if (!res.ok) {

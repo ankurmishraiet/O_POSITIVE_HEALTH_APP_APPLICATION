@@ -2,7 +2,13 @@ const express = require('express');
 const router = express.Router();
 const { register, login, forgotPassword, resetPassword } = require('../controllers/user/userAuthController');
 const { getProfile, updateProfile } = require('../controllers/user/userProfileController');
-const { getMembers, addMember, deleteMember } = require('../controllers/user/familyController');
+const { getMembers, addMember, updateMember, deleteMember } = require('../controllers/user/familyController');
+const { sendOtp, verifyOtp } = require('../controllers/user/otpAuthController');
+const { search, getCities } = require('../controllers/user/searchController');
+const { subscribe } = require('../controllers/newsletterController');
+const { getPage } = require('../controllers/pageContentController');
+const { createRequest, getSpecialities } = require('../controllers/contactRequestController');
+const Gallery = require('../models/galleryModel');
 
 const { addFeedback } = require('../controllers/user/feedbackController');
 const { getRecords, addRecord, deleteRecord } = require('../controllers/user/healthRecordController');
@@ -21,6 +27,15 @@ router.post('/auth/register', register);
 router.post('/auth/login', login);
 router.post('/auth/forgot-password', forgotPassword);
 router.post('/auth/reset-password', resetPassword);
+router.post('/auth/otp/send', sendOtp);
+router.post('/auth/otp/verify', verifyOtp);
+
+router.get('/search', search);
+router.get('/cities', getCities);
+router.post('/newsletter/subscribe', subscribe);
+router.get('/pages/:key', getPage);
+router.post('/contact', createRequest);
+router.get('/specialities', getSpecialities);
 
 router.post('/chat', chat);
 
@@ -29,6 +44,7 @@ router.put('/profile', userProtect, updateProfile);
 
 router.get('/family', userProtect, getMembers);
 router.post('/family', userProtect, addMember);
+router.put('/family/:id', userProtect, updateMember);
 router.delete('/family/:id', userProtect, deleteMember);
 
 
@@ -55,6 +71,7 @@ const resources = [
   ['hospitals', Hospital, 'Hospital'],
   ['videos', Video, 'Video'],
   ['articles', Article, 'Article'],
+  ['gallery', Gallery, 'Photo'],
 ];
 
 resources.forEach(([path, Model, label]) => {

@@ -2,23 +2,36 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
   {
-    // Login email + password se hoga
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String },
     name: { type: String, default: '' },
+    phone: { type: String, trim: true },
+    phoneVerified: { type: Boolean, default: false },
+    emailVerified: { type: Boolean, default: false },
+    city: { type: String, default: '', trim: true },
 
-    // Mobile number ab optional hai
-    phone: { type: String },
-
-    // Forgot password ka OTP (email par jayega)
     resetCode: { type: String, default: '' },
     resetCodeExpiry: { type: Date },
 
-    // Purane OTP fields (abhi hataye nahi)
     otp: { type: String, default: '' },
     otpExpiry: { type: Date },
   },
   { timestamps: true }
 );
+
+userSchema.index(
+  { phone: 1 },
+  { unique: true, partialFilterExpression: { phone: { $type: 'string', $gt: '' } } }
+);
+
+userSchema.methods.toPublic = function () {
+  return {
+    id: this._id,
+    name: this.name,
+    email: this.email,
+    phone: this.phone || '',
+    city: this.city || '',
+  };
+};
 
 module.exports = mongoose.model('User', userSchema);

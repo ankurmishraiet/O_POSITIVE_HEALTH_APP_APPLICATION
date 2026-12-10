@@ -9,7 +9,11 @@ const Video = require('../models/videoModel');
 const Article = require('../models/articleModel');
 const upload = require('../middleware/upload');
 const { uploadImage } = require('../config/cloudinary');
-const { getFeedbacks } = require('../controllers/admin/feedbackAdminController');
+const { getFeedbacks, deleteFeedback } = require('../controllers/admin/feedbackAdminController');
+const { getPage, updatePage } = require('../controllers/pageContentController');
+const { listRequests, updateStatus, deleteRequest } = require('../controllers/contactRequestController');
+const { getSubscribers, removeSubscriber } = require('../controllers/newsletterController');
+const Gallery = require('../models/galleryModel');
 const router = express.Router();
 
 router.post('/login', adminLogin);
@@ -24,6 +28,7 @@ const resources = [
   ['hospitals', Hospital, 'Hospital'],
   ['videos', Video, 'Video'],
   ['articles', Article, 'Article'],
+  ['gallery', Gallery, 'Photo'],
 ];
 
 resources.forEach(([path, Model, label]) => {
@@ -35,6 +40,14 @@ resources.forEach(([path, Model, label]) => {
 });
 
 router.get('/feedbacks', protect, getFeedbacks);
+router.delete('/feedbacks/:id', protect, deleteFeedback);
+router.get('/pages/:key', protect, getPage);
+router.put('/pages/:key', protect, updatePage);
+router.get('/contact-requests', protect, listRequests);
+router.patch('/contact-requests/:id', protect, updateStatus);
+router.delete('/contact-requests/:id', protect, deleteRequest);
+router.get('/newsletter', protect, getSubscribers);
+router.delete('/newsletter/:id', protect, removeSubscriber);
 
 router.post('/upload', protect, (req, res) => {
   upload.single('image')(req, res, async (err) => {

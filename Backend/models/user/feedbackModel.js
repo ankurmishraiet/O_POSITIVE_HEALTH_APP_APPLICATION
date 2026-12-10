@@ -9,4 +9,5 @@ const feedbackSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Feedback', feedbackSchema);
+// Alag model naam taaki Community wale Feedback model se takraaye nahi; data purane collection me hi rahega
+module.exports = mongoose.models.AppFeedback || mongoose.model('AppFeedback', feedbackSchema, 'feedbacks');
