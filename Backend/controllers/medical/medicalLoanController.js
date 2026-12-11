@@ -1,40 +1,132 @@
 const MedicalLoanApplication = require("../../models/Medical/MedicalLoanApplication");
 
+const { MIN_MONTHLY_INCOME, MIN_AGE, MAX_AGE } = MedicalLoanApplication.RULES;
+
 const ALLOWED_STATUSES = ["pending", "in_review", "approved", "rejected", "contacted"];
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MOBILE_REGEX = /^[6-9]\d{9}$/; // Indian 10-digit mobile
+const AADHAAR_REGEX = /^[2-9]\d{11}$/; // 12 digits, cannot start with 0 or 1
+
+const fail = (res, message, status = 400) =>
+  res.status(status).json({ success: false, message });
+
+const calculateAge = (dob) => {
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return age;
+};
+console.log("MODEL FIELDS:", Object.keys(MedicalLoanApplication.schema.paths));
 // PUBLIC: Submit Medical Loan Application (from mobile app)
 const createMedicalLoanApplication = async (req, res) => {
   try {
-    const { patientName, city, monthlyIncome, treatmentCondition, userId } =
-      req.body;
+    const {
+      patientName,
+      city,
+      monthlyIncome,
+      treatmentCondition,
+      downPayment,
+      dateOfBirth,
+      email,
+      mobile,
+      aadhaarNumber,
+      aadhaarLinkedMobile,
+      aadhaarLinkedEmail,
+      jobProfile,
+      employerName,
+      userId,
+    } = req.body;
 
+    // ---- Required fields ----
     if (
       !patientName ||
       !city ||
+      !treatmentCondition ||
+      !dateOfBirth ||
+      !email ||
+      !mobile ||
+      !aadhaarNumber ||
+      !jobProfile ||
       monthlyIncome === undefined ||
-      monthlyIncome === "" ||
-      !treatmentCondition
+      monthlyIncome === ""
     ) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide all required fields",
-      });
+      return fail(res, "Please provide all required fields");
     }
 
+    // ---- Rule 2: minimum income ----
     const income = Number(monthlyIncome);
-
     if (!Number.isFinite(income) || income < 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid monthly income",
-      });
+      return fail(res, "Please provide a valid monthly income");
+    }
+    if (income < MIN_MONTHLY_INCOME) {
+      return fail(
+        res,
+        `Minimum monthly income required is ₹${MIN_MONTHLY_INCOME.toLocaleString("en-IN")}`
+      );
+    }
+
+    // ---- Rule 1: down payment must be 0 ----
+    const down =
+      downPayment === undefined || downPayment === "" ? 0 : Number(downPayment);
+    if (!Number.isFinite(down) || down !== 0) {
+      return fail(res, "Down payment must be 0 for this loan");
+    }
+
+    // ---- Rule 4: age 18 to MAX_AGE ----
+    const dob = new Date(dateOfBirth);
+    if (Number.isNaN(dob.getTime()) || dob > new Date()) {
+      return fail(res, "Please provide a valid date of birth");
+    }
+    const age = calculateAge(dob);
+    if (age < MIN_AGE || age > MAX_AGE) {
+      return fail(res, `Applicant age must be between ${MIN_AGE} and ${MAX_AGE} years`);
+    }
+
+    // ---- Rule 3: email + mobile linked with Aadhaar ----
+    const cleanEmail = String(email).trim().toLowerCase();
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      return fail(res, "Please provide a valid email address");
+    }
+
+    const cleanMobile = String(mobile).replace(/\D/g, "").slice(-10);
+    if (!MOBILE_REGEX.test(cleanMobile)) {
+      return fail(res, "Please provide a valid 10-digit mobile number");
+    }
+
+    const cleanAadhaar = String(aadhaarNumber).replace(/\s|-/g, "");
+    if (!AADHAAR_REGEX.test(cleanAadhaar)) {
+      return fail(res, "Please provide a valid 12-digit Aadhaar number");
+    }
+
+    if (aadhaarLinkedMobile !== true || aadhaarLinkedEmail !== true) {
+      return fail(
+        res,
+        "Your mobile number and email must be linked with your Aadhaar card"
+      );
+    }
+
+    // ---- Rule 5: job profile ----
+    if (!String(jobProfile).trim()) {
+      return fail(res, "Please provide your job profile");
     }
 
     const application = await MedicalLoanApplication.create({
       patientName,
       city,
-      monthlyIncome: income,
       treatmentCondition,
+      monthlyIncome: income,
+      downPayment: 0,
+      dateOfBirth: dob,
+      age,
+      email: cleanEmail,
+      mobile: cleanMobile,
+      aadhaarLast4: cleanAadhaar.slice(-4), // full number is never stored
+      aadhaarLinkedMobile: true,
+      aadhaarLinkedEmail: true,
+      jobProfile,
+      employerName: employerName || "",
       userId: userId || null,
       status: "pending",
     });
@@ -46,6 +138,12 @@ const createMedicalLoanApplication = async (req, res) => {
     });
   } catch (error) {
     console.error("Medical Loan Application Error:", error);
+
+    if (error.name === "ValidationError") {
+      const first = Object.values(error.errors)[0];
+      return fail(res, first?.message || "Invalid application data");
+    }
+
     return res.status(500).json({
       success: false,
       message: "Failed to submit medical loan application",
@@ -69,6 +167,9 @@ const getAllMedicalLoanApplications = async (req, res) => {
         { patientName: regex },
         { city: regex },
         { treatmentCondition: regex },
+        { email: regex },
+        { mobile: regex },
+        { jobProfile: regex },
       ];
     }
 
@@ -117,6 +218,7 @@ const getMedicalLoanApplicationById = async (req, res) => {
 const updateMedicalLoanStatus = async (req, res) => {
   try {
     const { status } = req.body;
+    console.log("PATCH HIT:", req.params.id, req.body);
 
     if (!ALLOWED_STATUSES.includes(status)) {
       return res.status(400).json({
