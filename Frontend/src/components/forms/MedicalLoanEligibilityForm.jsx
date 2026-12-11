@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   Text,
@@ -31,6 +31,15 @@ const COLORS = {
   white: "#FFFFFF",
 };
 
+// Loan rules (keep in sync with the backend model)
+const MIN_MONTHLY_INCOME = 15000;
+const MIN_AGE = 18;
+const MAX_AGE = 65; // TODO: confirm the maximum age
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MOBILE_REGEX = /^[6-9]\d{9}$/;
+const AADHAAR_REGEX = /^[2-9]\d{11}$/;
+
 const cities = [
   "Delhi",
   "Noida",
@@ -52,7 +61,51 @@ const treatments = [
   "Other",
 ];
 
-// Reusable Dropdown
+const jobProfiles = [
+  "Salaried",
+  "Self-employed",
+  "Business owner",
+  "Professional (Doctor, CA, Lawyer, etc.)",
+  "Other",
+];
+
+/* ---------- Helpers ---------- */
+
+// "12051995" -> "12/05/1995" while typing
+const formatDob = (raw) => {
+  const d = raw.replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+};
+
+// "DD/MM/YYYY" -> Date (or null if not a real date)
+const parseDob = (value) => {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = Number(m[3]);
+  const date = new Date(year, month - 1, day);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+  return date;
+};
+
+const calculateAge = (dob) => {
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return age;
+};
+
+/* ---------- Reusable Dropdown ---------- */
 const Dropdown = ({
   label,
   placeholder,
@@ -88,7 +141,8 @@ const Dropdown = ({
         }}
       >
         <Text
-          className="text-[14px] font-medium"
+          className="text-[14px] font-medium flex-1 mr-2"
+          numberOfLines={1}
           style={{
             color: value ? COLORS.dark : COLORS.placeholder,
           }}
@@ -153,7 +207,7 @@ const Dropdown = ({
                     }}
                   >
                     <Text
-                      className="text-[14px] font-semibold"
+                      className="text-[14px] font-semibold flex-1 mr-2"
                       style={{
                         color: selected ? COLORS.navy : COLORS.dark,
                       }}
@@ -177,13 +231,17 @@ const Dropdown = ({
   );
 };
 
-// Reusable Input
+/* ---------- Reusable Input ---------- */
 const FormInput = ({
   label,
   placeholder,
   value,
   onChangeText,
   keyboardType = "default",
+  required = false,
+  hint,
+  maxLength,
+  autoCapitalize,
 }) => {
   return (
     <View className="mb-5">
@@ -192,6 +250,7 @@ const FormInput = ({
         style={{ color: COLORS.text }}
       >
         {label}
+        {required && <Text style={{ color: COLORS.orange }}> *</Text>}
       </Text>
 
       <TextInput
@@ -200,6 +259,8 @@ const FormInput = ({
         placeholder={placeholder}
         placeholderTextColor={COLORS.placeholder}
         keyboardType={keyboardType}
+        maxLength={maxLength}
+        autoCapitalize={autoCapitalize}
         className="h-[54px] rounded-2xl px-4 text-[14px] font-medium bg-white"
         style={{
           borderWidth: 1,
@@ -212,40 +273,115 @@ const FormInput = ({
           elevation: 1,
         }}
       />
+
+      {!!hint && (
+        <Text className="text-[11px] mt-1.5" style={{ color: "#738194" }}>
+          {hint}
+        </Text>
+      )}
     </View>
   );
 };
 
-// Main Form
+/* ---------- Reusable Checkbox ---------- */
+const CheckRow = ({ checked, onToggle, text }) => (
+  <TouchableOpacity
+    activeOpacity={0.8}
+    onPress={onToggle}
+    className="flex-row items-start mb-3"
+  >
+    <Ionicons
+      name={checked ? "checkbox" : "square-outline"}
+      size={24}
+      color={checked ? COLORS.blue : "#B5C0CC"}
+    />
+    <Text
+      className="text-[13px] font-medium ml-2 flex-1 leading-5"
+      style={{ color: COLORS.dark }}
+    >
+      {text}
+    </Text>
+  </TouchableOpacity>
+);
+
+/* ---------- Main Form ---------- */
 const MedicalLoanEligibilityForm = ({ onSubmit }) => {
+  const scrollRef = useRef(null);
+
   const [patientName, setPatientName] = useState("");
+  const [dob, setDob] = useState("");
+  const [email, setEmail] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [aadhaar, setAadhaar] = useState("");
+  const [linkedMobile, setLinkedMobile] = useState(false);
+  const [linkedEmail, setLinkedEmail] = useState(false);
   const [city, setCity] = useState("");
+  const [jobProfile, setJobProfile] = useState("");
+  const [employerName, setEmployerName] = useState("");
   const [income, setIncome] = useState("");
   const [treatment, setTreatment] = useState("");
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
+  const showError = (message) => {
+    setError(message);
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+  };
+
+  // Returns an error message, or "" when everything is valid
+  const validate = () => {
+    if (!patientName.trim()) return "Please enter patient name.";
+
+    const dobDate = parseDob(dob);
+    if (!dobDate || dobDate > new Date()) {
+      return "Please enter a valid date of birth (DD/MM/YYYY).";
+    }
+    const age = calculateAge(dobDate);
+    if (age < MIN_AGE || age > MAX_AGE) {
+      return `Applicant age must be between ${MIN_AGE} and ${MAX_AGE} years.`;
+    }
+
+    if (!EMAIL_REGEX.test(email.trim())) {
+      return "Please enter a valid email address.";
+    }
+    if (!MOBILE_REGEX.test(mobile)) {
+      return "Please enter a valid 10-digit mobile number.";
+    }
+    if (!AADHAAR_REGEX.test(aadhaar)) {
+      return "Please enter a valid 12-digit Aadhaar number.";
+    }
+    if (!linkedMobile || !linkedEmail) {
+      return "Your mobile number and email must be linked with your Aadhaar card.";
+    }
+
+    if (!city) return "Please select a city.";
+    if (!jobProfile) return "Please select your job profile.";
+
+    const incomeNumber = Number(income);
+    if (!income.trim() || incomeNumber <= 0) {
+      return "Please enter a valid monthly income.";
+    }
+    if (incomeNumber < MIN_MONTHLY_INCOME) {
+      return `Minimum monthly income required is ₹${MIN_MONTHLY_INCOME.toLocaleString(
+        "en-IN"
+      )}.`;
+    }
+
+    if (!treatment) return "Please select treatment or condition.";
+
+    return "";
+  };
+
+  const clearSuccess = () => setSuccess(false);
+
   const handleSubmit = async () => {
     if (loading) return;
 
-    if (!patientName.trim()) {
-      setError("Please enter patient name.");
-      return;
-    }
-
-    if (!city) {
-      setError("Please select a city.");
-      return;
-    }
-
-    if (!income.trim() || Number(income) <= 0) {
-      setError("Please enter a valid monthly income.");
-      return;
-    }
-
-    if (!treatment) {
-      setError("Please select treatment or condition.");
+    const message = validate();
+    if (message) {
+      showError(message);
       return;
     }
 
@@ -254,27 +390,50 @@ const MedicalLoanEligibilityForm = ({ onSubmit }) => {
     setLoading(true);
 
     try {
+      const d = parseDob(dob);
+      const dobIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
+        2,
+        "0"
+      )}-${String(d.getDate()).padStart(2, "0")}`;
+
       // Sends data to backend -> saved in DB -> visible in admin dashboard
       const result = await submitMedicalLoanApplication({
         patientName: patientName.trim(),
         city,
         monthlyIncome: Number(income),
         treatment,
+        downPayment: 0,
+        dateOfBirth: dobIso,
+        email: email.trim().toLowerCase(),
+        mobile,
+        aadhaarNumber: aadhaar,
+        aadhaarLinkedMobile: linkedMobile,
+        aadhaarLinkedEmail: linkedEmail,
+        jobProfile,
+        employerName: employerName.trim(),
       });
 
       setSuccess(true);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
 
       // Reset form
       setPatientName("");
+      setDob("");
+      setEmail("");
+      setMobile("");
+      setAadhaar("");
+      setLinkedMobile(false);
+      setLinkedEmail(false);
       setCity("");
+      setJobProfile("");
+      setEmployerName("");
       setIncome("");
       setTreatment("");
 
       onSubmit?.(result);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Something went wrong. Please try again."
+      showError(
+        err.response?.data?.message || "Something went wrong. Please try again."
       );
     } finally {
       setLoading(false);
@@ -287,6 +446,7 @@ const MedicalLoanEligibilityForm = ({ onSubmit }) => {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -325,49 +485,162 @@ const MedicalLoanEligibilityForm = ({ onSubmit }) => {
           </Text>
         </View>
 
+        {/* Loan terms */}
+        <View className="flex-row items-center bg-[#F1F8E6] p-3 rounded-xl mb-5">
+          <Ionicons name="cash-outline" size={22} color="#5B7A12" />
+          <Text
+            className="text-[12px] font-semibold ml-2 flex-1"
+            style={{ color: "#4A6410" }}
+          >
+            Zero down payment. Minimum monthly income ₹
+            {MIN_MONTHLY_INCOME.toLocaleString("en-IN")}. Age {MIN_AGE} to{" "}
+            {MAX_AGE} years.
+          </Text>
+        </View>
+
         {/* Form Fields */}
         <View className="bg-white rounded-[22px] p-1">
           <FormInput
             label="Patient Name"
+            required
             placeholder="Enter your name"
             value={patientName}
             onChangeText={(v) => {
               setPatientName(v);
-              setSuccess(false);
+              clearSuccess();
             }}
           />
 
-          <Dropdown
-            label="Select City"
+          <FormInput
+            label="Date of Birth"
             required
-            placeholder="Select city"
-            value={city}
-            options={cities}
+            placeholder="DD/MM/YYYY"
+            value={dob}
+            keyboardType="number-pad"
+            maxLength={10}
+            hint={`Age must be between ${MIN_AGE} and ${MAX_AGE} years`}
+            onChangeText={(v) => {
+              setDob(formatDob(v));
+              clearSuccess();
+            }}
+          />
+
+          <FormInput
+            label="Email"
+            required
+            placeholder="name@example.com"
+            value={email}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            onChangeText={(v) => {
+              setEmail(v);
+              clearSuccess();
+            }}
+          />
+
+          <FormInput
+            label="Mobile Number"
+            required
+            placeholder="10-digit mobile number"
+            value={mobile}
+            keyboardType="number-pad"
+            maxLength={10}
+            onChangeText={(v) => {
+              setMobile(v.replace(/[^0-9]/g, ""));
+              clearSuccess();
+            }}
+          />
+
+          <FormInput
+            label="Aadhaar Number"
+            required
+            placeholder="12-digit Aadhaar number"
+            value={aadhaar}
+            keyboardType="number-pad"
+            maxLength={12}
+            onChangeText={(v) => {
+              setAadhaar(v.replace(/[^0-9]/g, ""));
+              clearSuccess();
+            }}
+          />
+
+          <View className="mb-2">
+            <CheckRow
+              checked={linkedMobile}
+              onToggle={() => {
+                setLinkedMobile((p) => !p);
+                clearSuccess();
+              }}
+              text="My mobile number is linked with my Aadhaar card"
+            />
+            <CheckRow
+              checked={linkedEmail}
+              onToggle={() => {
+                setLinkedEmail((p) => !p);
+                clearSuccess();
+              }}
+              text="My email is linked with my Aadhaar card"
+            />
+          </View>
+
+          <View className="mt-3">
+            <Dropdown
+              label="Select City"
+              required
+              placeholder="Select city"
+              value={city}
+              options={cities}
+              onSelect={(v) => {
+                setCity(v);
+                clearSuccess();
+              }}
+            />
+          </View>
+
+          <Dropdown
+            label="Job Profile"
+            required
+            placeholder="Select your job profile"
+            value={jobProfile}
+            options={jobProfiles}
             onSelect={(v) => {
-              setCity(v);
-              setSuccess(false);
+              setJobProfile(v);
+              clearSuccess();
+            }}
+          />
+
+          <FormInput
+            label="Company / Business Name"
+            placeholder="Optional"
+            value={employerName}
+            onChangeText={(v) => {
+              setEmployerName(v);
+              clearSuccess();
             }}
           />
 
           <FormInput
             label="Net Monthly Income"
+            required
             placeholder="Enter your monthly income"
             value={income}
+            keyboardType="numeric"
+            hint={`Minimum ₹${MIN_MONTHLY_INCOME.toLocaleString("en-IN")} per month`}
             onChangeText={(value) => {
               setIncome(value.replace(/[^0-9]/g, ""));
-              setSuccess(false);
+              clearSuccess();
             }}
-            keyboardType="numeric"
           />
 
           <Dropdown
             label="Treatment or Condition"
+            required
             placeholder="Select your treatment or condition"
             value={treatment}
             options={treatments}
             onSelect={(v) => {
               setTreatment(v);
-              setSuccess(false);
+              clearSuccess();
             }}
           />
         </View>

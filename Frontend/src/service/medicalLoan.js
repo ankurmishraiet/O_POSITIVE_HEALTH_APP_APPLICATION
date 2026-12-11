@@ -9,6 +9,18 @@ export const submitMedicalLoanApplication = async (formData) => {
       monthlyIncome: formData.monthlyIncome,
       // Backend expects "treatmentCondition", not "treatment"
       treatmentCondition: formData.treatment,
+
+      // New fields
+      downPayment: formData.downPayment, // always 0
+      dateOfBirth: formData.dateOfBirth, // YYYY-MM-DD
+      email: formData.email,
+      mobile: formData.mobile,
+      aadhaarNumber: formData.aadhaarNumber,
+      aadhaarLinkedMobile: formData.aadhaarLinkedMobile,
+      aadhaarLinkedEmail: formData.aadhaarLinkedEmail,
+      jobProfile: formData.jobProfile,
+      employerName: formData.employerName,
+
       // Optional: add userId if you have a logged-in user
       // userId: formData.userId,
     });
