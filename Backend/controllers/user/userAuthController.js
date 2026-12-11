@@ -1,10 +1,16 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../../models/user/userModel');
+const Otp = require('../../models/user/otpModel');
 const sendEmail = require('../../utils/sendEmail');
 const validateEmail = require('../../utils/validateEmail');
 const { normalizePhone } = require('../../utils/phone');
 const { isStrongPassword, PASSWORD_RULE_MESSAGE } = require('../../utils/password');
+
+const RESET_TTL_MINUTES = 10;
+const RESEND_SECONDS = Number(process.env.OTP_RESEND_SECONDS) || 30;
+const MAX_ATTEMPTS = 5;
 
 // Token banane ka chhota helper
 const makeToken = (user) =>
@@ -71,27 +77,41 @@ const login = async (req, res) => {
 // ---------- FORGOT PASSWORD: email par OTP bhejo ----------
 const forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
-
+    const email = String(req.body.email || '').toLowerCase().trim();
     if (!email) {
       return res.status(400).json({ message: 'Please enter your email' });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    const user = await User.exists({ email });
     if (!user) {
       return res.status(404).json({ message: 'No account found with this email' });
     }
 
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    user.resetCode = code;
-    user.resetCodeExpiry = new Date(Date.now() + 10 * 60 * 1000);
-    await user.save();
+    const last = await Otp.findOne({ target: email, purpose: 'reset' }).sort({ createdAt: -1 });
+    if (last && Date.now() - last.createdAt.getTime() < RESEND_SECONDS * 1000) {
+      return res.status(429).json({ message: `Please wait ${RESEND_SECONDS} seconds before trying again` });
+    }
 
-    await sendEmail(
-      user.email,
-      'O Positive Health - Password reset OTP',
-      'Your OTP is ' + code + '. It is valid for 10 minutes.'
-    );
+    const code = String(crypto.randomInt(100000, 1000000));
+    await Otp.deleteMany({ target: email, purpose: 'reset' });
+    await Otp.create({
+      target: email,
+      channel: 'email',
+      purpose: 'reset',
+      codeHash: await bcrypt.hash(code, 10),
+      expiresAt: new Date(Date.now() + RESET_TTL_MINUTES * 60 * 1000),
+    });
+
+    try {
+      await sendEmail(
+        email,
+        'O Positive Health - Password reset OTP',
+        `Your OTP is ${code}. It is valid for ${RESET_TTL_MINUTES} minutes.`
+      );
+    } catch (err) {
+      await Otp.deleteMany({ target: email, purpose: 'reset' });
+      throw err;
+    }
 
     res.json({ message: 'OTP sent to your email' });
   } catch (err) {
@@ -103,7 +123,8 @@ const forgotPassword = async (req, res) => {
 // ---------- RESET PASSWORD: OTP check karke naya password ----------
 const resetPassword = async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const { otp, newPassword } = req.body;
 
     if (!email || !otp || !newPassword) {
       return res.status(400).json({ message: 'Please enter email, OTP and new password' });
@@ -112,12 +133,23 @@ const resetPassword = async (req, res) => {
       return res.status(400).json({ message: PASSWORD_RULE_MESSAGE });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
-    if (!user || !user.resetCode || user.resetCode !== otp) {
+    const record = await Otp.findOne({ target: email, purpose: 'reset' }).sort({ createdAt: -1 });
+    if (!record || record.expiresAt < new Date()) {
+      return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
+    }
+    if (record.attempts >= MAX_ATTEMPTS) {
+      await record.deleteOne();
+      return res.status(429).json({ message: 'Too many wrong attempts. Please request a new OTP.' });
+    }
+    if (!(await bcrypt.compare(String(otp), record.codeHash))) {
+      record.attempts += 1;
+      await record.save();
       return res.status(400).json({ message: 'Incorrect OTP' });
     }
-    if (user.resetCodeExpiry < new Date()) {
-      return res.status(400).json({ message: 'OTP has expired' });
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: 'No account found with this email' });
     }
 
     // Naya password purane jaisa nahi hona chahiye
@@ -126,9 +158,8 @@ const resetPassword = async (req, res) => {
     }
 
     user.password = await bcrypt.hash(newPassword, 10);
-    user.resetCode = '';
-    user.resetCodeExpiry = undefined;
     await user.save();
+    await Otp.deleteMany({ target: email, purpose: 'reset' });
 
     res.json({ message: 'Password changed. Please log in.' });
   } catch (err) {

@@ -9,6 +9,10 @@ const { subscribe } = require('../controllers/newsletterController');
 const { getPage } = require('../controllers/pageContentController');
 const { createRequest, getSpecialities } = require('../controllers/contactRequestController');
 const Gallery = require('../models/galleryModel');
+const rateLimit = require('../utils/rateLimit');
+
+const sendLimit = rateLimit('send', { perTarget: 5, perIp: 20 });
+const tryLimit = rateLimit('try', { perTarget: 10, perIp: 50 });
 
 const { addFeedback } = require('../controllers/user/feedbackController');
 const { getRecords, addRecord, deleteRecord } = require('../controllers/user/healthRecordController');
@@ -23,12 +27,12 @@ const Article = require('../models/articleModel');
 const nodePath = require('path');
 
 // Email wale auth routes
-router.post('/auth/register', register);
-router.post('/auth/login', login);
-router.post('/auth/forgot-password', forgotPassword);
-router.post('/auth/reset-password', resetPassword);
-router.post('/auth/otp/send', sendOtp);
-router.post('/auth/otp/verify', verifyOtp);
+router.post('/auth/register', sendLimit, register);
+router.post('/auth/login', tryLimit, login);
+router.post('/auth/forgot-password', sendLimit, forgotPassword);
+router.post('/auth/reset-password', tryLimit, resetPassword);
+router.post('/auth/otp/send', sendLimit, sendOtp);
+router.post('/auth/otp/verify', tryLimit, verifyOtp);
 
 router.get('/search', search);
 router.get('/cities', getCities);

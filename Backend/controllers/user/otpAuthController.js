@@ -114,7 +114,14 @@ const sendOtp = async (req, res) => {
       expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000),
     });
 
-    const { via, sentTo } = await deliverOtp({ channel, target, email }, code);
+    let delivery;
+    try {
+      delivery = await deliverOtp({ channel, target, email }, code);
+    } catch (err) {
+      await Otp.deleteMany({ target, purpose });
+      throw err;
+    }
+    const { via, sentTo } = delivery;
 
     res.json({
       message: via === 'sms' ? 'OTP sent by SMS' : `OTP sent to your email ${sentTo}`,
@@ -172,6 +179,9 @@ const verifyOtp = async (req, res) => {
     await Otp.deleteMany({ target });
     res.json({ token: makeToken(user), user: user.toPublic() });
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: 'An account with this email or number already exists. Please log in.' });
+    }
     console.log('VERIFY OTP ERROR:', err.message);
     res.status(500).json({ message: 'Server error' });
   }
