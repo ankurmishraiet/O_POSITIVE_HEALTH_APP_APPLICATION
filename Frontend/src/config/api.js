@@ -28,4 +28,16 @@ export const ICON_MAP = {
   lab: 'flask-outline',
   ambulance: 'ambulance',
   apps: 'apps',
+  // new
+  video: 'video-outline',
+  hospital: 'hospital-building',
+  surgery: 'medical-bag',
+  emergency: 'alarm-light-outline',
+  admission: 'bed-outline',
+  checkup: 'clipboard-pulse-outline',
+  dental: 'tooth-outline',
+  physio: 'human-handsup',
+  nurse: 'account-heart-outline',
+  home: 'home-heart',
+  equipment: 'wheelchair-accessibility',
 };
